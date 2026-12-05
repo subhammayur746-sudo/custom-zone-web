@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions - Custom Zone</title>
+    <link rel="icon" type="image/png" href="assets/images/logo.png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #eef3f8; min-height: 100vh; display: flex; flex-direction: column; color: #1e293b; }
+
+        .terms-wrapper { max-width: 920px; margin: 28px auto; padding: 0 16px; width: 100%; flex: 1; }
+        .terms-header-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            margin-bottom: 18px;
+        }
+        .terms-header-box h1 { color: #1e3a8a; font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        .terms-meta { font-size: 12.5px; color: #64748b; display: flex; flex-wrap: wrap; gap: 14px; }
+
+        .terms-body-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 26px 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+        .terms-intro { font-size: 13.5px; color: #334155; line-height: 1.7; margin-bottom: 20px; }
+        .terms-section { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9; }
+        .terms-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .terms-section h2 { font-size: 16.5px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+        .terms-section h3 { font-size: 14.5px; font-weight: 700; color: #1e3a8a; margin-top: 12px; margin-bottom: 6px; }
+        .terms-section p { font-size: 13.5px; color: #334155; line-height: 1.7; margin-bottom: 8px; }
+        .terms-list { margin: 6px 0 10px 20px; font-size: 13.5px; color: #334155; line-height: 1.7; }
+        .terms-list li { margin-bottom: 4px; }
+
+        @media (max-width: 768px) {
+            .terms-header-box, .terms-body-card { padding: 18px 15px; }
+            .terms-header-box h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-brand-section">
+            <button class="mobile-menu-btn" onclick="toggleMobileDrawer()" title="Menu"><i class="fas fa-bars"></i></button>
+            <a href="index.html" class="logo-link">
+                <img src="assets/images/logo.png" alt="Custom Zone Logo" class="logo-img">
+                <div class="brand-text-container">
+                    <span class="brand-title">Custom Zone</span>
+                    <span class="brand-tagline">You Imagine. We Customize.</span>
+                </div>
+            </a>
+        </div>
+        <nav class="nav-menu-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact Us</a>
+            <a href="track-order.html">Track Order</a>
+        </nav>
+        <div class="nav-actions">
+            <span id="nav-user-slot-desktop">
+                <a href="profile.html" style="color:var(--text-primary); font-size:13px; font-weight:700; text-decoration:none;"><i class="fas fa-user-circle"></i> Profile</a>
+            </span>
+            <a href="cart.html" class="cart-icon-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge cart-count">0</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Mobile Side Drawer -->
+    <div class="mobile-drawer-overlay" id="mobile-drawer-overlay" onclick="toggleMobileDrawer()"></div>
+    <div class="mobile-drawer" id="mobile-drawer">
+        <div class="drawer-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <img src="assets/images/logo.png" style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
+                <strong style="color:var(--blue-primary); font-size:16px;">Custom Zone</strong>
+            </div>
+            <button onclick="toggleMobileDrawer()" style="background:none; border:none; font-size:22px; color:var(--text-muted); cursor:pointer;">&times;</button>
+        </div>
+        <div class="drawer-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="about.html"><i class="fas fa-info-circle"></i> About Us</a>
+            <a href="contact.html"><i class="fas fa-headset"></i> Contact Us</a>
+            <a href="track-order.html"><i class="fas fa-truck"></i> Track Order</a>
+            <a href="profile.html"><i class="fas fa-user-circle"></i> My Profile</a>
+        </div>
+    </div>
+
+    <div class="terms-wrapper">
+        <div class="terms-header-box">
+            <h1>Terms &amp; Conditions</h1>
+            <div class="terms-meta">
+                <span><strong>Website:</strong> https://customzone.in</span>
+                <span><strong>Last Updated:</strong> 5 December 2026</span>
+            </div>
+        </div>
+
+        <div class="terms-body-card">
+            <p class="terms-intro">
+                Welcome to Custom Zone. These Terms &amp; Conditions govern your access to and use of our website, products and services. By accessing our website, creating an account or placing an order, you agree to these Terms &amp; Conditions.<br>
+                Please read them carefully before placing an order.
+            </p>
+
+            <div class="terms-section">
+                <h2>1. About Custom Zone</h2>
+                <p>Custom Zone is a single-owner business operated by Subham Mayur under the trade name Custom Zone. The business is currently operating without formal business registration or incorporation.</p>
+                <ul class="terms-list">
+                    <li><strong>Trade Name:</strong> Custom Zone</li>
+                    <li><strong>Owner:</strong> Subham Mayur</li>
+                    <li><strong>Business Address:</strong> Chakpara, Liluah, Howrah, West Bengal – 711204, India</li>
+                    <li><strong>Website:</strong> https://customzone.in</li>
+                    <li><strong>Customer Support:</strong> +91 6290407730 (WhatsApp)</li>
+                    <li><strong>Customer Support Hours:</strong> 11:00 AM to 9:00 PM</li>
+                    <li><strong>Grievance Officer:</strong> Subham Mayur</li>
+                    <li><strong>Official Email:</strong> Not currently available. This contact detail will be updated when an official email address is established.</li>
+                </ul>
+            </div>
+
+            <div class="terms-section">
+                <h2>2. Products and Services</h2>
+                <p>Custom Zone offers customized gifts, handmade products and other gift-related products.</p>
+                <p>Product details, specifications, sizes, colours, designs, prices and availability are displayed on the relevant product pages or communicated to customers before an order is confirmed.</p>
+                <p>Some products are made or customized according to the information and instructions provided by customers.</p>
+                <p>Customers are responsible for providing accurate photographs, names, text, design instructions and other required customization details.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>3. Customer Accounts</h2>
+                <p>Customers must create an account and log in to place orders through the website.</p>
+                <p>Customers must provide accurate and complete information when creating an account and placing an order.</p>
+                <p>Customers are responsible for maintaining the confidentiality of their account credentials and for activities carried out through their accounts.</p>
+                <p>If customers notice unauthorized access or suspicious activity, they should contact Custom Zone promptly.</p>
+                <p>Custom Zone may restrict or suspend accounts involved in fraudulent, abusive or unlawful activities, subject to applicable law.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>4. Order Placement and Confirmation</h2>
+                <p>Customers may discover or purchase Custom Zone products through our website and may contact us through Instagram, WhatsApp or Facebook.</p>
+                <p>An order placed through the website will be treated as confirmed for processing only after the payment has been successfully verified and marked as Paid by Custom Zone's administration.</p>
+                <p>Sending a payment screenshot alone does not constitute payment confirmation.</p>
+                <p>Custom Zone may contact customers to verify order details, customization information or delivery information before processing an order.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>5. Payment Policy</h2>
+                <p>Custom Zone currently accepts payments through UPI and QR-code payment methods.</p>
+                <p>Customers must pay the correct amount using the payment details provided by Custom Zone.</p>
+                <p>Orders will be processed after successful payment verification by our administration.</p>
+                <p>Customers should retain their transaction reference or payment confirmation for future communication.</p>
+                <p>If a payment is duplicated, unsuccessful, incorrectly credited or not reflected in the order, customers should contact our support team with the relevant transaction details.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>6. Order Cancellation</h2>
+                <p>Customers should carefully review their selected products, quantities, customization details, delivery address and payment information before placing an order.</p>
+                <p>Custom Zone generally does not accept cancellation requests after an order has been placed.</p>
+                <p>This cancellation policy does not remove any cancellation, refund or other rights that customers may have under applicable Indian law.</p>
+                <p>If an order cannot be fulfilled by Custom Zone, the customer will be informed and an appropriate resolution will be provided in accordance with applicable law.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>7. Customized Orders and Changes</h2>
+                <p>Customers must carefully review all customization information before submitting an order.</p>
+                <p>If a customer wishes to change a name, photograph, text, design or other customization detail after placing an order, they must contact Custom Zone as soon as possible.</p>
+                <p>Custom Zone will try to accommodate reasonable changes wherever possible.</p>
+                <p>However, changes may not be possible once production, customization or dispatch has progressed beyond the relevant stage.</p>
+                <p>Custom Zone is not responsible for errors caused by incorrect information, photographs, spelling, text or design instructions supplied or approved by the customer.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>8. Product Pricing and Delivery Charges</h2>
+                <p>Product prices are displayed on the website or communicated to customers before order confirmation.</p>
+                <p>The following delivery charges currently apply:</p>
+                <ul class="terms-list">
+                    <li>Orders of ₹249 or above: Free delivery.</li>
+                    <li>Orders below ₹249: ₹60 delivery charge.</li>
+                </ul>
+                <p>Any applicable delivery charge will be displayed or communicated before payment.</p>
+                <p>Customers should review the final payable amount before completing payment.</p>
+                <p>Custom Zone may update product prices, offers and delivery charges for future orders. Such changes will not retrospectively change the agreed price of an already confirmed order unless required by law.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>9. Shipping and Delivery</h2>
+                <p>Our standard estimated delivery time is 5–7 working days after successful payment verification and order processing.</p>
+                <p>Delivery timelines are estimates and may be affected by product availability, customization requirements, courier operations, weather conditions, public holidays or other circumstances beyond our reasonable control.</p>
+                <p>Customers must provide a complete and accurate delivery address, PIN code and active contact number.</p>
+                <p>Custom Zone will make reasonable efforts to communicate significant delivery delays and assist customers with delivery-related concerns.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>10. Return, Replacement and Refund Policy</h2>
+                <p>Custom Zone generally does not offer voluntary returns or exchanges for reasons such as:</p>
+                <ul class="terms-list">
+                    <li>Change of mind.</li>
+                    <li>Personal preference.</li>
+                    <li>Incorrect product selection by the customer.</li>
+                    <li>Incorrect customization details supplied or approved by the customer.</li>
+                </ul>
+                <p>However, this restriction does not apply where a customer is entitled to a return, replacement, refund or other remedy under applicable law.</p>
+
+                <h3>10.1 Product Mismatch</h3>
+                <p>If a customer receives a product that materially differs from the product, design, variant, specifications or features ordered or agreed upon, the customer should contact Custom Zone.</p>
+                <p>After reviewing the complaint and available evidence, Custom Zone will arrange an appropriate resolution, which may include:</p>
+                <ul class="terms-list">
+                    <li>Return of the mismatched product.</li>
+                    <li>Replacement with the correct product.</li>
+                    <li>Refund, where applicable under law or appropriate to the circumstances.</li>
+                </ul>
+
+                <h3>10.2 Damaged or Defective Products</h3>
+                <p>If a product arrives damaged or defective, customers should contact Custom Zone within 24 hours of delivery.</p>
+                <p>Each complaint will be reviewed individually. Depending on the findings and applicable law, an appropriate resolution may include replacement, refund or another suitable remedy.</p>
+
+                <h3>10.3 Unboxing Video Requirement</h3>
+                <p>Customers are strongly requested to record a continuous unboxing video.</p>
+                <p>The video should clearly show:</p>
+                <ol class="terms-list">
+                    <li>The unopened package and its condition.</li>
+                    <li>The shipping label or package identification.</li>
+                    <li>The complete package-opening process.</li>
+                    <li>The product received and its condition.</li>
+                </ol>
+                <p>The unboxing video is important evidence for investigating damage, missing items and product mismatch complaints.</p>
+                <p>If a customer forgets to record an unboxing video, verification may become difficult. Custom Zone may consider other available evidence and the circumstances of the complaint.</p>
+                <p>Customers must not deliberately damage, alter, misuse or tamper with a product and then submit a false damage complaint.</p>
+                <p>Nothing in this section limits any consumer rights or remedies available under applicable law.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>11. Product Appearance and Variations</h2>
+                <p>We make reasonable efforts to display product images and descriptions accurately.</p>
+                <p>Actual product colours or appearance may vary slightly due to lighting, photography, screen settings, material availability or handmade production techniques.</p>
+                <p>Minor variations that do not materially affect the agreed product specifications may occur.</p>
+                <p>However, this clause does not excuse any material difference between the product supplied and the product description, features or specifications agreed with the customer.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>12. Customer Information and Responsibilities</h2>
+                <p>Customers must provide accurate information when registering, placing orders and requesting customization.</p>
+                <p>Custom Zone collects customer information such as:</p>
+                <ul class="terms-list">
+                    <li>Name.</li>
+                    <li>Mobile number.</li>
+                    <li>Email address.</li>
+                    <li>Delivery address.</li>
+                    <li>Order and transaction-related details.</li>
+                    <li>Customization details and files voluntarily provided by customers.</li>
+                </ul>
+                <p>This information is used for order processing, payment verification, delivery coordination, customer support and other purposes explained in our Privacy Policy.</p>
+                <p>Customers must not use the website for fraudulent activities, unauthorized access, abusive conduct or activities prohibited by law.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>13. Privacy and Data Protection</h2>
+                <p>Custom Zone takes customer privacy seriously.</p>
+                <p>Customer information is handled in accordance with our Privacy Policy and applicable Indian data protection laws.</p>
+                <p>Customers may contact Custom Zone to request access, correction or deletion of their personal information, subject to applicable legal requirements and necessary record-retention obligations.</p>
+                <p>For further information, customers should refer to our Privacy Policy.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>14. Intellectual Property</h2>
+                <p>Website content, branding, logos, original designs, text, graphics and other materials owned by Custom Zone may not be copied, reproduced, distributed or commercially used without prior permission.</p>
+                <p>Customers must ensure that they have the necessary rights or permissions to provide photographs, logos, artwork, text or other materials for customization.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>15. Third-Party Services</h2>
+                <p>Custom Zone may rely on third-party services, including payment providers, courier companies, website hosting providers and other service partners.</p>
+                <p>The use of such services may be subject to the respective third parties' terms and policies.</p>
+                <p>Custom Zone will make reasonable efforts to coordinate with relevant service providers when an issue affects an order.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>16. Limitation of Liability</h2>
+                <p>Custom Zone will make reasonable efforts to provide accurate product information, process orders properly and coordinate delivery.</p>
+                <p>Custom Zone will not be responsible for delays or disruptions caused by circumstances beyond its reasonable control, subject to applicable law.</p>
+                <p>Nothing in these Terms &amp; Conditions is intended to exclude or restrict any liability, consumer right or remedy that cannot legally be excluded or restricted under applicable Indian law.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>17. Changes to These Terms</h2>
+                <p>Custom Zone may update these Terms &amp; Conditions from time to time to reflect changes in business operations, products, services or applicable laws.</p>
+                <p>The updated version will be published on this page with a revised Last Updated date.</p>
+                <p>Customers are encouraged to review this page periodically.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>18. Grievance Redressal</h2>
+                <p>For questions, complaints or concerns regarding products, orders, payments or services, customers may contact our Grievance Officer.</p>
+                <ul class="terms-list">
+                    <li><strong>Grievance Officer:</strong> Subham Mayur</li>
+                    <li><strong>Business:</strong> Custom Zone</li>
+                    <li><strong>WhatsApp:</strong> +91 6290407730</li>
+                    <li><strong>Business Address:</strong> Chakpara, Liluah, Howrah, West Bengal – 711204, India</li>
+                    <li><strong>Customer Support Hours:</strong> 11:00 AM to 9:00 PM</li>
+                    <li><strong>Official Email:</strong> To be added.</li>
+                </ul>
+                <p>We aim to acknowledge consumer complaints within 48 hours and redress them within one month from receipt, in accordance with applicable requirements.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>19. Governing Law</h2>
+                <p>These Terms &amp; Conditions are governed by the laws of India.</p>
+                <p>Any dispute will be handled by the competent courts and consumer dispute redressal authorities, as applicable under Indian law.</p>
+            </div>
+
+            <div class="terms-section">
+                <h2>20. Contact Us</h2>
+                <p>For order-related questions, customization requests or customer support, please contact us:</p>
+                <p>
+                    <strong>Custom Zone</strong><br>
+                    WhatsApp: +91 6290407730<br>
+                    Website: https://customzone.in<br>
+                    Business Address: Chakpara, Liluah, Howrah, West Bengal – 711204, India<br>
+                    <strong>You Imagine. We Customize.</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Custom Zone. All Rights Reserved. | <a href="contact.html">Contact Us</a> | <a href="terms.html">Terms &amp; Conditions</a></p>
+    </footer>
+
+    <script>
+        function toggleMobileDrawer() {
+            const drawer = document.getElementById('mobile-drawer');
+            const overlay = document.getElementById('mobile-drawer-overlay');
+            if (drawer && overlay) {
+                drawer.classList.toggle('open');
+                overlay.style.display = drawer.classList.contains('open') ? 'block' : 'none';
+            }
+        }
+
+        window.onload = () => {
+            let customer = JSON.parse(localStorage.getItem('cz_customer_user'));
+            const slot = document.getElementById('nav-user-slot-desktop');
+            if (customer && slot) {
+                slot.innerHTML = `<a href="profile.html" style="color:var(--text-primary); font-size:13px; font-weight:700; text-decoration:none;"><i class="fas fa-user-circle"></i> ${customer.name.split(" ")[0]}</a>`;
+            }
+            let cart = JSON.parse(localStorage.getItem('cz_cart')) || [];
+            document.querySelectorAll('.cart-count').forEach(el => el.innerText = cart.length);
+        };
+    </script>
+</body>
+</html>
