@@ -13,6 +13,59 @@
     <script src="js/firebase-config.js"></script>
 
     <style>
+        .brand-founder-card {
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 22px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .founder-photo-wrap {
+            flex-shrink: 0;
+            width: 112px;
+            height: 112px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .founder-photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+        .founder-content h3 {
+            color: #0f172a;
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 4px 0;
+        }
+        .founder-role-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #1e3a8a;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .founder-content p {
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.65;
+            margin: 0 0 8px 0;
+        }
+        .founder-content p:last-child {
+            margin-bottom: 0;
+        }
         .reviews-grid-container {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -54,6 +107,17 @@
         .pag-btn:disabled {
             opacity: 0.4;
             cursor: not-allowed;
+        }
+        @media (max-width: 640px) {
+            .brand-founder-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+            .founder-photo-wrap {
+                width: 96px;
+                height: 96px;
+            }
         }
     </style>
 </head>
@@ -110,6 +174,23 @@
         <div class="section-title">About Custom Zone</div>
         <p style="text-align:center; color:var(--text-muted); font-size:13.5px; margin-bottom:20px;">You Imagine. We Customize. Crafting personal emotions into memorable keepsakes.</p>
 
+        <!-- Brand Story & Founder Section -->
+        <div class="brand-founder-card">
+            <div class="founder-photo-wrap">
+                <img src="assets/images/founder.jpg" onerror="this.src='assets/images/logo.png'" alt="Subham Mayur - Founder of Custom Zone" class="founder-photo-img">
+            </div>
+            <div class="founder-content">
+                <h3>Subham Mayur</h3>
+                <span class="founder-role-badge">Founder &amp; Creator • Custom Zone</span>
+                <p>
+                    Custom Zone is a personalized and handmade gifting studio based in Liluah Chakpara, Howrah. Every gift is created with attention to detail so ordinary moments turn into lasting memories.
+                </p>
+                <p>
+                    Founded by Subham Mayur with a passion for creative craft and custom keepsakes, Custom Zone brings together thoughtful design, personal touches, and reliable service for every occasion.
+                </p>
+            </div>
+        </div>
+
         <!-- Professional Store Details & Studio Hub Card -->
         <div style="background: #ffffff; padding: 22px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; margin-bottom: 22px;">
             <div style="display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #f1f5f9; padding-bottom: 14px; margin-bottom: 14px;">
@@ -118,7 +199,7 @@
                 </div>
                 <div>
                     <h3 style="color: #0f172a; font-size: 17px; font-weight: 800; margin: 0;">Custom Zone Official Studio & Dispatch Hub</h3>
-                    <p style="font-size: 12px; color: #64748b; margin: 2px 0 0 0;">Handcrafted personalization & gift manufacturing center</p>
+                    <p style="font-size: 12px; color: #64748b; margin: 2px 0 0 0;">Handcrafted personalization &amp; gift manufacturing center</p>
                 </div>
             </div>
 
@@ -128,7 +209,7 @@
                     Liluah Chakpara, Howrah, West Bengal - 711204
                 </div>
                 <div style="background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                    <strong style="color: #0f172a; display: block; margin-bottom: 4px;"><i class="fas fa-headset" style="color:#2563eb;"></i> Support & WhatsApp:</strong>
+                    <strong style="color: #0f172a; display: block; margin-bottom: 4px;"><i class="fas fa-headset" style="color:#2563eb;"></i> Support &amp; WhatsApp:</strong>
                     +91 6290407730 / +91 9038604483
                 </div>
             </div>
@@ -150,7 +231,7 @@
         <!-- Customer Reviews & Ratings Grid Section -->
         <div style="background: #ffffff; padding: 22px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
             <h3 style="color: #0f172a; font-size: 17px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                <i class="fas fa-star" style="color:#eab308;"></i> Customer Reviews & Ratings
+                <i class="fas fa-star" style="color:#eab308;"></i> Customer Reviews &amp; Ratings
             </h3>
             
             <div class="reviews-grid-container" id="reviews-grid-slot">
@@ -162,9 +243,9 @@
         </div>
     </div>
 
-   <footer class="footer">
-    <p>&copy; 2026 Custom Zone. All Rights Reserved. | <a href="contact.html">Contact Us</a> | <a href="terms.html">Terms &amp; Conditions</a></p>
-</footer>
+    <footer class="footer">
+        <p>&copy; 2026 Custom Zone. All Rights Reserved. | <a href="contact.html">Contact Us</a> | <a href="terms.html">Terms &amp; Conditions</a></p>
+    </footer>
 
     <script>
         let allReviewsCache = [];
