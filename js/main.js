@@ -720,7 +720,7 @@ async function fetchLiveProducts() {
                 prod.avgRating = (totalScore / prodReviews.length);
                 prod.reviewCount = prodReviews.length;
             } else {
-                prod.avgRating = 5.0;
+                prod.avgRating = 4.5;
                 prod.reviewCount = 0;
             }
 
@@ -873,8 +873,11 @@ function renderHomeProducts(products) {
         let mainImg = images[0];
         let isWishlisted = wishlist.some(w => w.id === prod.id);
 
-        let ratingVal = prod.avgRating ? prod.avgRating.toFixed(1) : "5.0";
         let reviewNum = prod.reviewCount || 0;
+        let ratingVal = reviewNum > 0 ? (prod.avgRating ? prod.avgRating.toFixed(1) : "5.0") : "4.5";
+        let ratingSubText = reviewNum > 0
+            ? '(' + reviewNum + ' ' + (reviewNum === 1 ? 'review' : 'reviews') + ')'
+            : '(Store Rated)';
 
         let hasVariants = prod.hasVariants && Array.isArray(prod.variants) && prod.variants.length > 0;
         let actualPrice = parseInt(prod.actualPrice) || 0;
@@ -919,7 +922,7 @@ function renderHomeProducts(products) {
             ? '<button class="btn-cart-action" style="background:#94a3b8 !important; cursor:not-allowed;" disabled>Out of Stock</button>'
             : '<button class="btn-cart-action" onclick="event.stopPropagation(); handleAddToCart(\'' + prod.id + '\')"><i class="fas fa-shopping-cart"></i> Add to Cart</button>';
 
-        container.innerHTML += '<div class="' + cardClass + '" style="' + (isOutOfStock ? 'opacity:0.85; position:relative;' : 'position:relative;') + '" onclick="openProductDetailsModal(\'' + prod.id + '\')">' + stockBadgeHtml + '<div class="card-top-actions"><button class="action-btn-circle" onclick="event.stopPropagation(); shareDirectProduct(\'' + prod.id + '\', event)" title="Share Product"><i class="fas fa-share-alt"></i></button><button class="action-btn-circle wishlist-btn-heart ' + (isWishlisted ? 'active' : '') + '" onclick="event.stopPropagation(); toggleWishlistCloud(\'' + prod.id + '\')" title="Wishlist"><i class="fas fa-heart"></i></button></div><div class="product-card-img-wrap" onclick="event.stopPropagation(); directImageZoom(\'' + mainImg + '\')" title="Click to Zoom Image"><img src="' + mainImg + '" onerror="this.src=\'' + fallbackImg + '\'" alt="' + prod.name + '"></div><h3 style="cursor:pointer;" onclick="openProductDetailsModal(\'' + prod.id + '\')">' + prod.name + '</h3>' + occasionPillHtml + '<div class="card-rating-row"><span>★ ' + ratingVal + '</span><span style="color:#595959; font-size:11px;">(' + reviewNum + ' ' + (reviewNum === 1 ? 'review' : 'reviews') + ')</span></div>' + priceHtml + btnHtml + '</div>';
+        container.innerHTML += '<div class="' + cardClass + '" style="' + (isOutOfStock ? 'opacity:0.85; position:relative;' : 'position:relative;') + '" onclick="openProductDetailsModal(\'' + prod.id + '\')">' + stockBadgeHtml + '<div class="card-top-actions"><button class="action-btn-circle" onclick="event.stopPropagation(); shareDirectProduct(\'' + prod.id + '\', event)" title="Share Product"><i class="fas fa-share-alt"></i></button><button class="action-btn-circle wishlist-btn-heart ' + (isWishlisted ? 'active' : '') + '" onclick="event.stopPropagation(); toggleWishlistCloud(\'' + prod.id + '\')" title="Wishlist"><i class="fas fa-heart"></i></button></div><div class="product-card-img-wrap" onclick="event.stopPropagation(); directImageZoom(\'' + mainImg + '\')" title="Click to Zoom Image"><img src="' + mainImg + '" onerror="this.src=\'' + fallbackImg + '\'" alt="' + prod.name + '"></div><h3 style="cursor:pointer;" onclick="openProductDetailsModal(\'' + prod.id + '\')">' + prod.name + '</h3>' + occasionPillHtml + '<div class="card-rating-row"><span>★ ' + ratingVal + '</span><span style="color:#595959; font-size:11px;">' + ratingSubText + '</span></div>' + priceHtml + btnHtml + '</div>';
     });
 
     renderHomePaginationBar(totalItems);
@@ -1197,10 +1200,14 @@ function openProductDetailsModal(productId) {
 
     recalculateLinkedPrice(product);
 
-    let ratingVal = product.avgRating ? product.avgRating.toFixed(1) : "5.0";
     let reviewNum = product.reviewCount || 0;
+    let ratingVal = reviewNum > 0 ? (product.avgRating ? product.avgRating.toFixed(1) : "5.0") : "4.5";
     if (starsEl) starsEl.innerText = ratingVal + " ★";
-    if (revCountEl) revCountEl.innerText = "(" + reviewNum + (reviewNum === 1 ? " customer review" : " customer reviews") + ")";
+    if (revCountEl) {
+        revCountEl.innerText = reviewNum > 0
+            ? "(" + reviewNum + (reviewNum === 1 ? " customer review" : " customer reviews") + ")"
+            : "(Store Rated • Be the first to review)";
+    }
 
     const btnAdd = document.getElementById('pdm-btn-add');
     const btnBuy = document.getElementById('pdm-btn-buy');
@@ -1479,7 +1486,7 @@ async function loadProductSpecificReviews(productId) {
         });
 
     } catch (e) {
-        container.innerHTML = "<p style='color:#595959; font-size:12px;'>Verified product rating: 5.0 ★</p>";
+        container.innerHTML = "<p style='color:#595959; font-size:12px;'>Store quality rating: 4.5 ★</p>";
     }
 }
 
