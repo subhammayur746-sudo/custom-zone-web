@@ -10,43 +10,121 @@
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
         body { background: #eef3f8; min-height: 100vh; display: flex; flex-direction: column; color: #1e293b; }
 
         .terms-wrapper { max-width: 920px; margin: 28px auto; padding: 0 16px; width: 100%; flex: 1; }
         .terms-header-box {
-            background: #ffffff;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 24px 22px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-            margin-bottom: 18px;
+            box-shadow: 0 6px 20px rgba(15,23,42,0.05);
+            margin-bottom: 16px;
         }
-        .terms-header-box h1 { color: #1e3a8a; font-size: 24px; font-weight: 800; margin-bottom: 6px; }
-        .terms-meta { font-size: 12.5px; color: #64748b; display: flex; flex-wrap: wrap; gap: 14px; }
+        .terms-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe;
+            font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+        }
+        .terms-header-box h1 { color: #1e3a8a; font-size: 25px; font-weight: 800; margin-bottom: 8px; }
+        .terms-meta { font-size: 12.5px; color: #64748b; display: flex; flex-wrap: wrap; gap: 16px; }
+        .terms-meta span { display: inline-flex; align-items: center; gap: 6px; }
+
+        .terms-highlights-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px; margin-bottom: 16px;
+        }
+        .terms-highlight-card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+            padding: 14px; box-shadow: 0 3px 10px rgba(15,23,42,0.03);
+            display: flex; align-items: flex-start; gap: 11px;
+        }
+        .terms-highlight-icon {
+            width: 36px; height: 36px; border-radius: 9px; background: #eff6ff; color: #2563eb;
+            display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+        }
+        .terms-highlight-label { font-size: 11px; color: #64748b; font-weight: 600; display: block; }
+        .terms-highlight-val { font-size: 12.5px; color: #0f172a; font-weight: 800; line-height: 1.35; margin-top: 2px; display: block; }
+
+        .terms-jump-bar {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+            padding: 12px 16px; margin-bottom: 18px;
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            box-shadow: 0 3px 10px rgba(15,23,42,0.03);
+        }
+        .terms-jump-title { font-size: 11.5px; font-weight: 800; color: #475569; margin-right: 4px; }
+        .terms-jump-link {
+            font-size: 11.5px; font-weight: 700; color: #1e3a8a; background: #f1f5f9;
+            text-decoration: none; padding: 5px 11px; border-radius: 999px; border: 1px solid #e2e8f0; transition: 0.2s;
+        }
+        .terms-jump-link:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
 
         .terms-body-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 26px 24px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            box-shadow: 0 6px 20px rgba(15,23,42,0.04);
         }
-        .terms-intro { font-size: 13.5px; color: #334155; line-height: 1.7; margin-bottom: 20px; }
-        .terms-section { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9; }
+        .terms-intro {
+            font-size: 13.5px; color: #334155; line-height: 1.7;
+            margin-bottom: 22px; padding: 14px 16px;
+            background: #f8fafc; border-left: 4px solid #2563eb; border-radius: 8px;
+        }
+        .terms-section {
+            margin-bottom: 22px; padding-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9; scroll-margin-top: 85px;
+        }
         .terms-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .terms-section h2 { font-size: 16.5px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
-        .terms-section h3 { font-size: 14.5px; font-weight: 700; color: #1e3a8a; margin-top: 12px; margin-bottom: 6px; }
+        .terms-section h2 {
+            font-size: 16.5px; font-weight: 800; color: #0f172a;
+            margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+        }
+        .terms-section h2 i { color: #2563eb; font-size: 15px; }
+        .terms-section h3 {
+            font-size: 14.5px; font-weight: 700; color: #1e3a8a;
+            margin-top: 14px; margin-bottom: 6px;
+        }
         .terms-section p { font-size: 13.5px; color: #334155; line-height: 1.7; margin-bottom: 8px; }
         .terms-list { margin: 6px 0 10px 20px; font-size: 13.5px; color: #334155; line-height: 1.7; }
         .terms-list li { margin-bottom: 4px; }
 
+        .terms-callout-soft {
+            background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+            padding: 14px 16px; margin-top: 10px;
+        }
+        .terms-grievance-soft {
+            background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+            padding: 16px;
+        }
+
+        .terms-bottom-help {
+            margin-top: 18px; background: #ffffff; border: 1px solid #e2e8f0;
+            border-radius: 12px; padding: 18px 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+            box-shadow: 0 3px 10px rgba(15,23,42,0.03);
+        }
+        .terms-bottom-help p { margin: 2px 0 0 0; font-size: 12.5px; color: #64748b; }
+        .terms-help-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .btn-terms-wa {
+            background: #16a34a; color: #ffffff; text-decoration: none;
+            padding: 9px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-terms-top {
+            background: #f1f5f9; color: #1e293b; text-decoration: none;
+            padding: 9px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1;
+        }
+
         @media (max-width: 768px) {
             .terms-header-box, .terms-body-card { padding: 18px 15px; }
-            .terms-header-box h1 { font-size: 20px; }
+            .terms-header-box h1 { font-size: 21px; }
         }
     </style>
 </head>
-<body>
+<body id="top">
 
     <header class="navbar">
         <div class="nav-brand-section">
@@ -97,11 +175,54 @@
 
     <div class="terms-wrapper">
         <div class="terms-header-box">
+            <div class="terms-badge"><i class="fas fa-file-contract"></i> Official Store Terms</div>
             <h1>Terms &amp; Conditions</h1>
             <div class="terms-meta">
-                <span><strong>Website:</strong> https://customzone.in</span>
-                <span><strong>Last Updated:</strong> 5 December 2026</span>
+                <span><i class="fas fa-globe"></i> <strong>Website:</strong> https://customzone.in</span>
+                <span><i class="fas fa-calendar-check"></i> <strong>Last Updated:</strong> 5 December 2026</span>
             </div>
+        </div>
+
+        <div class="terms-highlights-grid">
+            <div class="terms-highlight-card">
+                <div class="terms-highlight-icon"><i class="fas fa-qrcode"></i></div>
+                <div>
+                    <span class="terms-highlight-label">Payment Mode</span>
+                    <span class="terms-highlight-val">UPI &amp; QR Verified</span>
+                </div>
+            </div>
+            <div class="terms-highlight-card">
+                <div class="terms-highlight-icon"><i class="fas fa-shipping-fast"></i></div>
+                <div>
+                    <span class="terms-highlight-label">Delivery Charges</span>
+                    <span class="terms-highlight-val">Free ₹249+ • ₹60 Below</span>
+                </div>
+            </div>
+            <div class="terms-highlight-card">
+                <div class="terms-highlight-icon"><i class="fas fa-clock"></i></div>
+                <div>
+                    <span class="terms-highlight-label">Estimated Delivery</span>
+                    <span class="terms-highlight-val">5–7 Working Days</span>
+                </div>
+            </div>
+            <div class="terms-highlight-card">
+                <div class="terms-highlight-icon"><i class="fas fa-headset"></i></div>
+                <div>
+                    <span class="terms-highlight-label">Support Hours</span>
+                    <span class="terms-highlight-val">11:00 AM – 9:00 PM</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="terms-jump-bar">
+            <span class="terms-jump-title"><i class="fas fa-list-ul"></i> Jump to:</span>
+            <a href="#sec-1" class="terms-jump-link">1. About</a>
+            <a href="#sec-4" class="terms-jump-link">4–5. Orders &amp; Payment</a>
+            <a href="#sec-6" class="terms-jump-link">6–7. Cancellation &amp; Custom</a>
+            <a href="#sec-8" class="terms-jump-link">8–9. Pricing &amp; Shipping</a>
+            <a href="#sec-10" class="terms-jump-link">10. Return &amp; Unboxing</a>
+            <a href="#sec-12" class="terms-jump-link">12–13. Data &amp; Privacy</a>
+            <a href="#sec-18" class="terms-jump-link">18–20. Grievance &amp; Contact</a>
         </div>
 
         <div class="terms-body-card">
@@ -110,8 +231,8 @@
                 Please read them carefully before placing an order.
             </p>
 
-            <div class="terms-section">
-                <h2>1. About Custom Zone</h2>
+            <div class="terms-section" id="sec-1">
+                <h2><i class="fas fa-store"></i> 1. About Custom Zone</h2>
                 <p>Custom Zone is a single-owner business operated by Subham Mayur under the trade name Custom Zone. The business is currently operating without formal business registration or incorporation.</p>
                 <ul class="terms-list">
                     <li><strong>Trade Name:</strong> Custom Zone</li>
@@ -125,16 +246,16 @@
                 </ul>
             </div>
 
-            <div class="terms-section">
-                <h2>2. Products and Services</h2>
+            <div class="terms-section" id="sec-2">
+                <h2><i class="fas fa-gift"></i> 2. Products and Services</h2>
                 <p>Custom Zone offers customized gifts, handmade products and other gift-related products.</p>
                 <p>Product details, specifications, sizes, colours, designs, prices and availability are displayed on the relevant product pages or communicated to customers before an order is confirmed.</p>
                 <p>Some products are made or customized according to the information and instructions provided by customers.</p>
                 <p>Customers are responsible for providing accurate photographs, names, text, design instructions and other required customization details.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>3. Customer Accounts</h2>
+            <div class="terms-section" id="sec-3">
+                <h2><i class="fas fa-user-check"></i> 3. Customer Accounts</h2>
                 <p>Customers must create an account and log in to place orders through the website.</p>
                 <p>Customers must provide accurate and complete information when creating an account and placing an order.</p>
                 <p>Customers are responsible for maintaining the confidentiality of their account credentials and for activities carried out through their accounts.</p>
@@ -142,16 +263,16 @@
                 <p>Custom Zone may restrict or suspend accounts involved in fraudulent, abusive or unlawful activities, subject to applicable law.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>4. Order Placement and Confirmation</h2>
+            <div class="terms-section" id="sec-4">
+                <h2><i class="fas fa-check-double"></i> 4. Order Placement and Confirmation</h2>
                 <p>Customers may discover or purchase Custom Zone products through our website and may contact us through Instagram, WhatsApp or Facebook.</p>
                 <p>An order placed through the website will be treated as confirmed for processing only after the payment has been successfully verified and marked as Paid by Custom Zone's administration.</p>
                 <p>Sending a payment screenshot alone does not constitute payment confirmation.</p>
                 <p>Custom Zone may contact customers to verify order details, customization information or delivery information before processing an order.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>5. Payment Policy</h2>
+            <div class="terms-section" id="sec-5">
+                <h2><i class="fas fa-wallet"></i> 5. Payment Policy</h2>
                 <p>Custom Zone currently accepts payments through UPI and QR-code payment methods.</p>
                 <p>Customers must pay the correct amount using the payment details provided by Custom Zone.</p>
                 <p>Orders will be processed after successful payment verification by our administration.</p>
@@ -159,16 +280,16 @@
                 <p>If a payment is duplicated, unsuccessful, incorrectly credited or not reflected in the order, customers should contact our support team with the relevant transaction details.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>6. Order Cancellation</h2>
+            <div class="terms-section" id="sec-6">
+                <h2><i class="fas fa-ban"></i> 6. Order Cancellation</h2>
                 <p>Customers should carefully review their selected products, quantities, customization details, delivery address and payment information before placing an order.</p>
                 <p>Custom Zone generally does not accept cancellation requests after an order has been placed.</p>
                 <p>This cancellation policy does not remove any cancellation, refund or other rights that customers may have under applicable Indian law.</p>
                 <p>If an order cannot be fulfilled by Custom Zone, the customer will be informed and an appropriate resolution will be provided in accordance with applicable law.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>7. Customized Orders and Changes</h2>
+            <div class="terms-section" id="sec-7">
+                <h2><i class="fas fa-sliders-h"></i> 7. Customized Orders and Changes</h2>
                 <p>Customers must carefully review all customization information before submitting an order.</p>
                 <p>If a customer wishes to change a name, photograph, text, design or other customization detail after placing an order, they must contact Custom Zone as soon as possible.</p>
                 <p>Custom Zone will try to accommodate reasonable changes wherever possible.</p>
@@ -176,8 +297,8 @@
                 <p>Custom Zone is not responsible for errors caused by incorrect information, photographs, spelling, text or design instructions supplied or approved by the customer.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>8. Product Pricing and Delivery Charges</h2>
+            <div class="terms-section" id="sec-8">
+                <h2><i class="fas fa-tags"></i> 8. Product Pricing and Delivery Charges</h2>
                 <p>Product prices are displayed on the website or communicated to customers before order confirmation.</p>
                 <p>The following delivery charges currently apply:</p>
                 <ul class="terms-list">
@@ -189,16 +310,16 @@
                 <p>Custom Zone may update product prices, offers and delivery charges for future orders. Such changes will not retrospectively change the agreed price of an already confirmed order unless required by law.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>9. Shipping and Delivery</h2>
+            <div class="terms-section" id="sec-9">
+                <h2><i class="fas fa-truck"></i> 9. Shipping and Delivery</h2>
                 <p>Our standard estimated delivery time is 5–7 working days after successful payment verification and order processing.</p>
                 <p>Delivery timelines are estimates and may be affected by product availability, customization requirements, courier operations, weather conditions, public holidays or other circumstances beyond our reasonable control.</p>
                 <p>Customers must provide a complete and accurate delivery address, PIN code and active contact number.</p>
                 <p>Custom Zone will make reasonable efforts to communicate significant delivery delays and assist customers with delivery-related concerns.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>10. Return, Replacement and Refund Policy</h2>
+            <div class="terms-section" id="sec-10">
+                <h2><i class="fas fa-undo-alt"></i> 10. Return, Replacement and Refund Policy</h2>
                 <p>Custom Zone generally does not offer voluntary returns or exchanges for reasons such as:</p>
                 <ul class="terms-list">
                     <li>Change of mind.</li>
@@ -221,31 +342,33 @@
                 <p>If a product arrives damaged or defective, customers should contact Custom Zone within 24 hours of delivery.</p>
                 <p>Each complaint will be reviewed individually. Depending on the findings and applicable law, an appropriate resolution may include replacement, refund or another suitable remedy.</p>
 
-                <h3>10.3 Unboxing Video Requirement</h3>
-                <p>Customers are strongly requested to record a continuous unboxing video.</p>
-                <p>The video should clearly show:</p>
-                <ol class="terms-list">
-                    <li>The unopened package and its condition.</li>
-                    <li>The shipping label or package identification.</li>
-                    <li>The complete package-opening process.</li>
-                    <li>The product received and its condition.</li>
-                </ol>
-                <p>The unboxing video is important evidence for investigating damage, missing items and product mismatch complaints.</p>
-                <p>If a customer forgets to record an unboxing video, verification may become difficult. Custom Zone may consider other available evidence and the circumstances of the complaint.</p>
-                <p>Customers must not deliberately damage, alter, misuse or tamper with a product and then submit a false damage complaint.</p>
-                <p>Nothing in this section limits any consumer rights or remedies available under applicable law.</p>
+                <div class="terms-callout-soft">
+                    <h3 style="margin-top:0;"><i class="fas fa-video"></i> 10.3 Unboxing Video Requirement</h3>
+                    <p>Customers are strongly requested to record a continuous unboxing video.</p>
+                    <p>The video should clearly show:</p>
+                    <ol class="terms-list">
+                        <li>The unopened package and its condition.</li>
+                        <li>The shipping label or package identification.</li>
+                        <li>The complete package-opening process.</li>
+                        <li>The product received and its condition.</li>
+                    </ol>
+                    <p>The unboxing video is important evidence for investigating damage, missing items and product mismatch complaints.</p>
+                    <p>If a customer forgets to record an unboxing video, verification may become difficult. Custom Zone may consider other available evidence and the circumstances of the complaint.</p>
+                    <p>Customers must not deliberately damage, alter, misuse or tamper with a product and then submit a false damage complaint.</p>
+                    <p style="margin-bottom:0;">Nothing in this section limits any consumer rights or remedies available under applicable law.</p>
+                </div>
             </div>
 
-            <div class="terms-section">
-                <h2>11. Product Appearance and Variations</h2>
+            <div class="terms-section" id="sec-11">
+                <h2><i class="fas fa-palette"></i> 11. Product Appearance and Variations</h2>
                 <p>We make reasonable efforts to display product images and descriptions accurately.</p>
                 <p>Actual product colours or appearance may vary slightly due to lighting, photography, screen settings, material availability or handmade production techniques.</p>
                 <p>Minor variations that do not materially affect the agreed product specifications may occur.</p>
                 <p>However, this clause does not excuse any material difference between the product supplied and the product description, features or specifications agreed with the customer.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>12. Customer Information and Responsibilities</h2>
+            <div class="terms-section" id="sec-12">
+                <h2><i class="fas fa-id-card"></i> 12. Customer Information and Responsibilities</h2>
                 <p>Customers must provide accurate information when registering, placing orders and requesting customization.</p>
                 <p>Custom Zone collects customer information such as:</p>
                 <ul class="terms-list">
@@ -260,63 +383,65 @@
                 <p>Customers must not use the website for fraudulent activities, unauthorized access, abusive conduct or activities prohibited by law.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>13. Privacy and Data Protection</h2>
+            <div class="terms-section" id="sec-13">
+                <h2><i class="fas fa-shield-alt"></i> 13. Privacy and Data Protection</h2>
                 <p>Custom Zone takes customer privacy seriously.</p>
                 <p>Customer information is handled in accordance with our Privacy Policy and applicable Indian data protection laws.</p>
                 <p>Customers may contact Custom Zone to request access, correction or deletion of their personal information, subject to applicable legal requirements and necessary record-retention obligations.</p>
                 <p>For further information, customers should refer to our Privacy Policy.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>14. Intellectual Property</h2>
+            <div class="terms-section" id="sec-14">
+                <h2><i class="fas fa-copyright"></i> 14. Intellectual Property</h2>
                 <p>Website content, branding, logos, original designs, text, graphics and other materials owned by Custom Zone may not be copied, reproduced, distributed or commercially used without prior permission.</p>
                 <p>Customers must ensure that they have the necessary rights or permissions to provide photographs, logos, artwork, text or other materials for customization.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>15. Third-Party Services</h2>
+            <div class="terms-section" id="sec-15">
+                <h2><i class="fas fa-handshake"></i> 15. Third-Party Services</h2>
                 <p>Custom Zone may rely on third-party services, including payment providers, courier companies, website hosting providers and other service partners.</p>
                 <p>The use of such services may be subject to the respective third parties' terms and policies.</p>
                 <p>Custom Zone will make reasonable efforts to coordinate with relevant service providers when an issue affects an order.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>16. Limitation of Liability</h2>
+            <div class="terms-section" id="sec-16">
+                <h2><i class="fas fa-balance-scale"></i> 16. Limitation of Liability</h2>
                 <p>Custom Zone will make reasonable efforts to provide accurate product information, process orders properly and coordinate delivery.</p>
                 <p>Custom Zone will not be responsible for delays or disruptions caused by circumstances beyond its reasonable control, subject to applicable law.</p>
                 <p>Nothing in these Terms &amp; Conditions is intended to exclude or restrict any liability, consumer right or remedy that cannot legally be excluded or restricted under applicable Indian law.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>17. Changes to These Terms</h2>
+            <div class="terms-section" id="sec-17">
+                <h2><i class="fas fa-sync-alt"></i> 17. Changes to These Terms</h2>
                 <p>Custom Zone may update these Terms &amp; Conditions from time to time to reflect changes in business operations, products, services or applicable laws.</p>
                 <p>The updated version will be published on this page with a revised Last Updated date.</p>
                 <p>Customers are encouraged to review this page periodically.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>18. Grievance Redressal</h2>
-                <p>For questions, complaints or concerns regarding products, orders, payments or services, customers may contact our Grievance Officer.</p>
-                <ul class="terms-list">
-                    <li><strong>Grievance Officer:</strong> Subham Mayur</li>
-                    <li><strong>Business:</strong> Custom Zone</li>
-                    <li><strong>WhatsApp:</strong> +91 6290407730</li>
-                    <li><strong>Business Address:</strong> Chakpara, Liluah, Howrah, West Bengal – 711204, India</li>
-                    <li><strong>Customer Support Hours:</strong> 11:00 AM to 9:00 PM</li>
-                    <li><strong>Official Email:</strong> To be added.</li>
-                </ul>
-                <p>We aim to acknowledge consumer complaints within 48 hours and redress them within one month from receipt, in accordance with applicable requirements.</p>
+            <div class="terms-section" id="sec-18">
+                <h2><i class="fas fa-user-shield"></i> 18. Grievance Redressal</h2>
+                <div class="terms-grievance-soft">
+                    <p>For questions, complaints or concerns regarding products, orders, payments or services, customers may contact our Grievance Officer.</p>
+                    <ul class="terms-list">
+                        <li><strong>Grievance Officer:</strong> Subham Mayur</li>
+                        <li><strong>Business:</strong> Custom Zone</li>
+                        <li><strong>WhatsApp:</strong> +91 6290407730</li>
+                        <li><strong>Business Address:</strong> Chakpara, Liluah, Howrah, West Bengal – 711204, India</li>
+                        <li><strong>Customer Support Hours:</strong> 11:00 AM to 9:00 PM</li>
+                        <li><strong>Official Email:</strong> To be added.</li>
+                    </ul>
+                    <p style="margin-bottom:0;">We aim to acknowledge consumer complaints within 48 hours and redress them within one month from receipt, in accordance with applicable requirements.</p>
+                </div>
             </div>
 
-            <div class="terms-section">
-                <h2>19. Governing Law</h2>
+            <div class="terms-section" id="sec-19">
+                <h2><i class="fas fa-gavel"></i> 19. Governing Law</h2>
                 <p>These Terms &amp; Conditions are governed by the laws of India.</p>
                 <p>Any dispute will be handled by the competent courts and consumer dispute redressal authorities, as applicable under Indian law.</p>
             </div>
 
-            <div class="terms-section">
-                <h2>20. Contact Us</h2>
+            <div class="terms-section" id="sec-20">
+                <h2><i class="fas fa-map-marker-alt"></i> 20. Contact Us</h2>
                 <p>For order-related questions, customization requests or customer support, please contact us:</p>
                 <p>
                     <strong>Custom Zone</strong><br>
@@ -325,6 +450,21 @@
                     Business Address: Chakpara, Liluah, Howrah, West Bengal – 711204, India<br>
                     <strong>You Imagine. We Customize.</strong>
                 </p>
+            </div>
+        </div>
+
+        <div class="terms-bottom-help">
+            <div>
+                <strong style="color:#0f172a; font-size:14px;">Need help with an order or policy question?</strong>
+                <p>Reach out to Custom Zone support between 11:00 AM and 9:00 PM.</p>
+            </div>
+            <div class="terms-help-actions">
+                <a href="https://api.whatsapp.com/send?phone=916290407730&text=Hello%20Custom%20Zone,%20I%20have%20a%20question%20regarding%20Terms%20%26%20Conditions." target="_blank" class="btn-terms-wa">
+                    <i class="fab fa-whatsapp"></i> WhatsApp Support
+                </a>
+                <a href="#top" class="btn-terms-top">
+                    <i class="fas fa-arrow-up"></i> Top
+                </a>
             </div>
         </div>
     </div>
