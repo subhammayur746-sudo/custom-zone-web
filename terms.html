@@ -112,15 +112,42 @@
             padding: 9px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
             display: inline-flex; align-items: center; gap: 6px;
         }
-        .btn-terms-top {
-            background: #f1f5f9; color: #1e293b; text-decoration: none;
-            padding: 9px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
-            display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1;
+
+        .floating-top-btn {
+            position: fixed;
+            bottom: 22px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #1e3a8a;
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 6px 18px rgba(30, 58, 138, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 990;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background 0.2s ease;
+        }
+        .floating-top-btn.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .floating-top-btn:hover {
+            background: #2563eb;
         }
 
         @media (max-width: 768px) {
             .terms-header-box, .terms-body-card { padding: 18px 15px; }
             .terms-header-box h1 { font-size: 21px; }
+            .floating-top-btn { bottom: 18px; right: 16px; width: 42px; height: 42px; }
         }
     </style>
 </head>
@@ -462,12 +489,13 @@
                 <a href="https://api.whatsapp.com/send?phone=916290407730&text=Hello%20Custom%20Zone,%20I%20have%20a%20question%20regarding%20Terms%20%26%20Conditions." target="_blank" class="btn-terms-wa">
                     <i class="fab fa-whatsapp"></i> WhatsApp Support
                 </a>
-                <a href="#top" class="btn-terms-top">
-                    <i class="fas fa-arrow-up"></i> Top
-                </a>
             </div>
         </div>
     </div>
+
+    <button type="button" id="floating-top-btn" class="floating-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Back to Top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
 
     <footer class="footer">
         <p>&copy; 2026 Custom Zone. All Rights Reserved. | <a href="contact.html">Contact Us</a> | <a href="terms.html">Terms &amp; Conditions</a></p>
@@ -482,6 +510,16 @@
                 overlay.style.display = drawer.classList.contains('open') ? 'block' : 'none';
             }
         }
+
+        window.addEventListener('scroll', () => {
+            const topBtn = document.getElementById('floating-top-btn');
+            if (!topBtn) return;
+            if (window.scrollY > 280) {
+                topBtn.classList.add('show');
+            } else {
+                topBtn.classList.remove('show');
+            }
+        });
 
         window.onload = () => {
             let customer = JSON.parse(localStorage.getItem('cz_customer_user'));
