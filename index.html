@@ -3,7 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom Zone - Home</title>
+    <title>Custom Zone – Personalized &amp; Handmade Gifts | You Imagine. We Customize.</title>
+    <meta name="description" content="Official Custom Zone website. You Imagine. We Customize. Discover personalized gifts, custom keepsakes, and handmade creations crafted in Liluah Chakpara, Howrah.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.customzone.in/">
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Custom Zone">
+    <meta property="og:title" content="Custom Zone – Personalized &amp; Handmade Gifts | You Imagine. We Customize.">
+    <meta property="og:description" content="Official Custom Zone website. You Imagine. We Customize. Personalized gifts, custom keepsakes, and handmade creations.">
+    <meta property="og:url" content="https://www.customzone.in/">
+    <meta property="og:image" content="https://www.customzone.in/assets/images/logo.png">
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -11,14 +23,55 @@
     <script src="js/firebase-config.js"></script>
     <link rel="icon" type="image/png" href="assets/images/logo.png">
     <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1e293b">
-<script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed:', err));
-        });
+    <meta name="theme-color" content="#1e293b">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed:', err));
+            });
+        }
+    </script>
+
+    <!-- Organization & WebSite Structured Data (Verified Info Only) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.customzone.in/#organization",
+          "name": "Custom Zone",
+          "slogan": "You Imagine. We Customize.",
+          "url": "https://www.customzone.in/",
+          "logo": "https://www.customzone.in/assets/images/logo.png",
+          "founder": {
+            "@type": "Person",
+            "name": "Subham Mayur"
+          },
+          "telephone": "+91-6290407730",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Chakpara, Liluah",
+            "addressLocality": "Howrah",
+            "addressRegion": "West Bengal",
+            "postalCode": "711204",
+            "addressCountry": "IN"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.customzone.in/#website",
+          "url": "https://www.customzone.in/",
+          "name": "Custom Zone",
+          "description": "You Imagine. We Customize. Personalized gifts, custom keepsakes, and handmade creations.",
+          "publisher": {
+            "@id": "https://www.customzone.in/#organization"
+          },
+          "inLanguage": "en-IN"
+        }
+      ]
     }
-</script>
+    </script>
 </head>
 <body>
 
@@ -119,7 +172,7 @@
     <div id="meesho-flash-banner-container" style="display:none; max-width:1240px; margin:15px auto; padding:0 15px;"></div>
 
     <main class="container">
-        <h2 class="section-title" id="cz-trending-heading">Trending Products</h2>
+        <h1 class="section-title" id="cz-trending-heading">Custom Zone – Trending Products</h1>
         <div class="product-grid" id="product-list"></div>
 
         <!-- Recently Viewed Products Section -->

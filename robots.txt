@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin-
+Disallow: /cart.html
+Disallow: /profile.html
+Disallow: /maintenance.html
+
+Sitemap: https://www.customzone.in/sitemap.xml
