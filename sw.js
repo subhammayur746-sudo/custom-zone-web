@@ -1,5 +1,5 @@
 // Custom Zone Service Worker - Real-time Live Network Sync
-const CACHE_NAME = 'customzone-v2-live';
+const CACHE_NAME = 'customzone-v3-live';
 
 self.addEventListener('install', (event) => {
     self.skipWaiting();
@@ -19,17 +19,21 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// Network-First Strategy: Always fetch fresh updates from cloud/server first
+// Network-First Strategy: Only intercept same-origin GET requests safely
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
-    
+
+    const requestUrl = new URL(event.request.url);
+    if (requestUrl.origin !== self.location.origin) return;
+
     event.respondWith(
         fetch(event.request)
             .then((networkResponse) => {
                 return networkResponse;
             })
-            .catch(() => {
-                return caches.match(event.request);
+            .catch(async () => {
+                const cached = await caches.match(event.request);
+                return cached || Response.error();
             })
     );
 });
