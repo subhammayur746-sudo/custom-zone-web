@@ -666,6 +666,43 @@ function closeMobileDrawer() {
     if (overlay) overlay.style.display = 'none';
 }
 
+function normalizeProductDoc(doc) {
+    let prod = doc.data();
+    prod.id = doc.id;
+
+    if (!prod.mainCategory) {
+        prod.mainCategory = prod.customType === "none" ? "Handmade" : "Customized";
+    }
+
+    let prodReviews = allReviewsMap[prod.id] || [];
+    if (prodReviews.length > 0) {
+        let totalScore = prodReviews.reduce((sum, r) => sum + (parseInt(r.rating) || 5), 0);
+        prod.avgRating = (totalScore / prodReviews.length);
+        prod.reviewCount = prodReviews.length;
+    } else {
+        prod.avgRating = 4.5;
+        prod.reviewCount = 0;
+    }
+
+    return prod;
+}
+
+function rebuildCategoryMapFromProducts(productsList) {
+    const nextMap = { "Handmade": new Set(), "Customized": new Set() };
+    productsList.forEach(prod => {
+        let mainCatFormatted = prod.mainCategory.trim();
+        mainCatFormatted = mainCatFormatted.charAt(0).toUpperCase() + mainCatFormatted.slice(1);
+
+        if (!nextMap[mainCatFormatted]) {
+            nextMap[mainCatFormatted] = new Set();
+        }
+        if (prod.subCategory && prod.subCategory.trim() !== "") {
+            nextMap[mainCatFormatted].add(prod.subCategory.trim());
+        }
+    });
+    categoryMap = nextMap;
+}
+
 function updateVisibleCardRatingDom(prod) {
     const container = document.getElementById('product-list');
     if (!container || !prod || !prod.id) return;
@@ -753,6 +790,45 @@ async function syncReviewsAndRatings() {
     } catch (e) {}
 }
 
+async function syncRemainingProductsInBackground(initialIds) {
+    try {
+        const bgStart = performance.now();
+        const fullSnapshot = await db.collection("products").get();
+        if (fullSnapshot.empty) return;
+
+        const initialList = [...liveProducts];
+        const remainingProducts = [];
+
+        fullSnapshot.forEach(doc => {
+            if (!initialIds.has(doc.id)) {
+                remainingProducts.push(normalizeProductDoc(doc));
+            }
+        });
+
+        if (remainingProducts.length === 0) return;
+
+        liveProducts = [...initialList, ...remainingProducts];
+        rebuildCategoryMapFromProducts(liveProducts);
+        renderCategoryPills();
+
+        const searchVal = document.getElementById('home-search-input')?.value.trim() || "";
+        const budgetVal = document.getElementById('budget-filter')?.value || "all";
+        const sortVal = document.getElementById('sort-by-select')?.value || "default";
+        const hasActiveFilter = searchVal !== "" || budgetVal !== "all" || sortVal !== "default" || selectedMainCategory !== "all" || selectedSubCategory !== "all" || prioritizeSeasonalPicks;
+
+        if (hasActiveFilter) {
+            filterHomeProducts();
+        } else {
+            currentHomeFilteredProducts = [...liveProducts];
+            renderHomePaginationBar(currentHomeFilteredProducts.length);
+        }
+
+        console.info(`[CZ Perf] background_full_sync=${+(performance.now() - bgStart).toFixed(1)}ms | total_products=${liveProducts.length}`);
+    } catch (e) {
+        console.error("Background product sync error:", e);
+    }
+}
+
 async function fetchLiveProducts() {
     const container = document.getElementById('product-list'); 
     if (!container) return;
@@ -762,46 +838,29 @@ async function fetchLiveProducts() {
 
     try {
         const fetchStart = performance.now();
-        const snapshot = await db.collection("products").get();
+        const snapshot = await db.collection("products").limit(HOME_PRODUCTS_PER_PAGE).get();
         const fetchMs = +(performance.now() - fetchStart).toFixed(1);
 
         const processStart = performance.now();
         liveProducts = [];
         allReviewsMap = {};
         categoryMap = { "Handmade": new Set(), "Customized": new Set() };
+        const initialIds = new Set();
 
         if (snapshot.empty) {
             container.innerHTML = "<p style='text-align:center; width:100%; grid-column: 1/-1;'>No products available right now.</p>";
             renderHomePaginationBar(0);
-            console.info(`[CZ Perf] fetch=${fetchMs}ms | process=0ms | render=0ms | total=${+(performance.now() - perfStart).toFixed(1)}ms (empty)`);
+            console.info(`[CZ Perf] first_page_fetch=${fetchMs}ms | process=0ms | render=0ms | total=${+(performance.now() - perfStart).toFixed(1)}ms (empty)`);
             return;
         }
 
         snapshot.forEach(doc => {
-            let prod = doc.data();
-            prod.id = doc.id;
-
-            if (!prod.mainCategory) {
-                prod.mainCategory = prod.customType === "none" ? "Handmade" : "Customized";
-            }
-
-            let mainCatFormatted = prod.mainCategory.trim();
-            mainCatFormatted = mainCatFormatted.charAt(0).toUpperCase() + mainCatFormatted.slice(1);
-
-            if (!categoryMap[mainCatFormatted]) {
-                categoryMap[mainCatFormatted] = new Set();
-            }
-
-            if (prod.subCategory && prod.subCategory.trim() !== "") {
-                categoryMap[mainCatFormatted].add(prod.subCategory.trim());
-            }
-
-            prod.avgRating = 4.5;
-            prod.reviewCount = 0;
-
+            const prod = normalizeProductDoc(doc);
+            initialIds.add(prod.id);
             liveProducts.push(prod);
         });
 
+        rebuildCategoryMapFromProducts(liveProducts);
         renderCategoryPills();
         currentHomeFilteredProducts = [...liveProducts];
         currentHomePage = 1;
@@ -812,13 +871,16 @@ async function fetchLiveProducts() {
         const renderMs = +(performance.now() - renderStart).toFixed(1);
 
         const totalMs = +(performance.now() - perfStart).toFixed(1);
-        console.info(`[CZ Perf] fetch=${fetchMs}ms | process=${processMs}ms | render=${renderMs}ms | total=${totalMs}ms`);
+        console.info(`[CZ Perf] first_page_fetch=${fetchMs}ms | process=${processMs}ms | render=${renderMs}ms | total=${totalMs}ms`);
 
         updateResetFilterChip();
         renderRecentlyViewedHome();
         checkUrlProductParam();
 
         setTimeout(() => {
+            if (snapshot.size >= HOME_PRODUCTS_PER_PAGE) {
+                syncRemainingProductsInBackground(initialIds);
+            }
             syncReviewsAndRatings();
         }, 0);
 
