@@ -20,6 +20,7 @@ let prioritizeSeasonalPicks = false;
 const HOME_PRODUCTS_PER_PAGE = 12;
 let currentHomePage = 1;
 let currentHomeFilteredProducts = [];
+let hasInitialProductGridRendered = false;
 
 // Ready event animation library (add new event keys here anytime)
 const SEASONAL_FX_CONFIG = {
@@ -487,7 +488,7 @@ async function checkAndRenderSeasonalTheme() {
             }
         }
 
-        if (liveProducts.length > 0) {
+        if (liveProducts.length > 0 && !hasInitialProductGridRendered) {
             renderHomeProducts(currentHomeFilteredProducts.length > 0 ? currentHomeFilteredProducts : liveProducts);
         }
     } catch (e) {
@@ -665,6 +666,25 @@ function closeMobileDrawer() {
     if (overlay) overlay.style.display = 'none';
 }
 
+function updateVisibleCardRatingDom(prod) {
+    const container = document.getElementById('product-list');
+    if (!container || !prod || !prod.id) return;
+
+    const cardEl = container.querySelector(`.product-card[data-product-id="${prod.id}"]`);
+    if (!cardEl) return;
+
+    const ratingRow = cardEl.querySelector('.card-rating-row');
+    if (!ratingRow) return;
+
+    let reviewNum = prod.reviewCount || 0;
+    let ratingVal = reviewNum > 0 ? (prod.avgRating ? prod.avgRating.toFixed(1) : "5.0") : "4.5";
+    let ratingSubText = reviewNum > 0
+        ? '(' + reviewNum + ' ' + (reviewNum === 1 ? 'review' : 'reviews') + ')'
+        : '(Store Rated)';
+
+    ratingRow.innerHTML = '<span>★ ' + ratingVal + '</span><span style="color:#595959; font-size:11px;">' + ratingSubText + '</span>';
+}
+
 function applyReviewsToProducts(reviewsSnapshot) {
     const freshReviewsMap = {};
     if (reviewsSnapshot && !reviewsSnapshot.empty) {
@@ -681,9 +701,13 @@ function applyReviewsToProducts(reviewsSnapshot) {
     }
 
     allReviewsMap = freshReviewsMap;
+    let changedProductIds = new Set();
 
     liveProducts.forEach(prod => {
+        let prevCount = prod.reviewCount || 0;
+        let prevRating = prod.avgRating || 4.5;
         let prodReviews = allReviewsMap[prod.id] || [];
+
         if (prodReviews.length > 0) {
             let totalScore = prodReviews.reduce((sum, r) => sum + (parseInt(r.rating) || 5), 0);
             prod.avgRating = (totalScore / prodReviews.length);
@@ -692,17 +716,25 @@ function applyReviewsToProducts(reviewsSnapshot) {
             prod.avgRating = 4.5;
             prod.reviewCount = 0;
         }
+
+        if (prod.reviewCount !== prevCount || prod.avgRating !== prevRating) {
+            changedProductIds.add(prod.id);
+        }
     });
+
+    return changedProductIds;
 }
 
 async function syncReviewsAndRatings() {
     try {
         const revSnapshot = await db.collection("reviews").get();
-        applyReviewsToProducts(revSnapshot);
+        const changedIds = applyReviewsToProducts(revSnapshot);
 
-        if (liveProducts.length > 0) {
-            const listToRender = currentHomeFilteredProducts.length > 0 ? currentHomeFilteredProducts : liveProducts;
-            renderHomeProducts(listToRender);
+        if (liveProducts.length > 0 && changedIds.size > 0) {
+            changedIds.forEach(prodId => {
+                let updatedProd = liveProducts.find(p => p.id === prodId);
+                if (updatedProd) updateVisibleCardRatingDom(updatedProd);
+            });
         }
 
         if (currentOpenProductId) {
@@ -725,10 +757,15 @@ async function fetchLiveProducts() {
     const container = document.getElementById('product-list'); 
     if (!container) return;
 
+    const perfStart = performance.now();
     container.innerHTML = "<p style='text-align:center; width:100%; color:#595959; grid-column: 1/-1;'><i class='fas fa-spinner fa-spin'></i> Loading products...</p>";
 
     try {
+        const fetchStart = performance.now();
         const snapshot = await db.collection("products").get();
+        const fetchMs = +(performance.now() - fetchStart).toFixed(1);
+
+        const processStart = performance.now();
         liveProducts = [];
         allReviewsMap = {};
         categoryMap = { "Handmade": new Set(), "Customized": new Set() };
@@ -736,6 +773,7 @@ async function fetchLiveProducts() {
         if (snapshot.empty) {
             container.innerHTML = "<p style='text-align:center; width:100%; grid-column: 1/-1;'>No products available right now.</p>";
             renderHomePaginationBar(0);
+            console.info(`[CZ Perf] fetch=${fetchMs}ms | process=0ms | render=0ms | total=${+(performance.now() - perfStart).toFixed(1)}ms (empty)`);
             return;
         }
 
@@ -767,12 +805,22 @@ async function fetchLiveProducts() {
         renderCategoryPills();
         currentHomeFilteredProducts = [...liveProducts];
         currentHomePage = 1;
+        const processMs = +(performance.now() - processStart).toFixed(1);
+
+        const renderStart = performance.now();
         renderHomeProducts(currentHomeFilteredProducts);
+        const renderMs = +(performance.now() - renderStart).toFixed(1);
+
+        const totalMs = +(performance.now() - perfStart).toFixed(1);
+        console.info(`[CZ Perf] fetch=${fetchMs}ms | process=${processMs}ms | render=${renderMs}ms | total=${totalMs}ms`);
+
         updateResetFilterChip();
         renderRecentlyViewedHome();
         checkUrlProductParam();
 
-        syncReviewsAndRatings();
+        setTimeout(() => {
+            syncReviewsAndRatings();
+        }, 0);
 
     } catch (error) {
         console.error("Error fetching products:", error);
@@ -815,7 +863,7 @@ function renderRecentlyViewedHome() {
         html += `
             <div class="product-card" style="position:relative; cursor:pointer;" onclick="openProductDetailsModal('${prod.id}')">
                 <div class="product-card-img-wrap">
-                    <img src="${prod.image}" onerror="this.src='${fallbackImg}'" alt="${prod.name}">
+                    <img src="${prod.image}" decoding="async" onerror="this.src='${fallbackImg}'" alt="${prod.name}">
                 </div>
                 <h3>${prod.name}</h3>
                 <p class="sale-price-highlight" style="margin-bottom:8px;">₹${prod.price}</p>
@@ -893,6 +941,7 @@ function renderHomeProducts(products) {
     if (totalItems === 0) {
         container.innerHTML = "<p style='text-align:center; width:100%; grid-column: 1/-1; color:#595959; padding:25px;'>No products found matching your search.</p>";
         renderHomePaginationBar(0);
+        hasInitialProductGridRendered = true;
         return;
     }
 
@@ -964,10 +1013,11 @@ function renderHomeProducts(products) {
             ? '<button class="btn-cart-action" style="background:#94a3b8 !important; cursor:not-allowed;" disabled>Out of Stock</button>'
             : '<button class="btn-cart-action" onclick="event.stopPropagation(); handleAddToCart(\'' + prod.id + '\')"><i class="fas fa-shopping-cart"></i> Add to Cart</button>';
 
-        cardsHtml += '<div class="' + cardClass + '" style="' + (isOutOfStock ? 'opacity:0.85; position:relative;' : 'position:relative;') + '" onclick="openProductDetailsModal(\'' + prod.id + '\')">' + stockBadgeHtml + '<div class="card-top-actions"><button class="action-btn-circle" onclick="event.stopPropagation(); shareDirectProduct(\'' + prod.id + '\', event)" title="Share Product"><i class="fas fa-share-alt"></i></button><button class="action-btn-circle wishlist-btn-heart ' + (isWishlisted ? 'active' : '') + '" onclick="event.stopPropagation(); toggleWishlistCloud(\'' + prod.id + '\')" title="Wishlist"><i class="fas fa-heart"></i></button></div><div class="product-card-img-wrap" onclick="event.stopPropagation(); directImageZoom(\'' + mainImg + '\')" title="Click to Zoom Image"><img src="' + mainImg + '" onerror="this.src=\'' + fallbackImg + '\'" alt="' + prod.name + '"></div><h3 style="cursor:pointer;" onclick="openProductDetailsModal(\'' + prod.id + '\')">' + prod.name + '</h3>' + occasionPillHtml + '<div class="card-rating-row"><span>★ ' + ratingVal + '</span><span style="color:#595959; font-size:11px;">' + ratingSubText + '</span></div>' + priceHtml + btnHtml + '</div>';
+        cardsHtml += '<div class="' + cardClass + '" data-product-id="' + prod.id + '" style="' + (isOutOfStock ? 'opacity:0.85; position:relative;' : 'position:relative;') + '" onclick="openProductDetailsModal(\'' + prod.id + '\')">' + stockBadgeHtml + '<div class="card-top-actions"><button class="action-btn-circle" onclick="event.stopPropagation(); shareDirectProduct(\'' + prod.id + '\', event)" title="Share Product"><i class="fas fa-share-alt"></i></button><button class="action-btn-circle wishlist-btn-heart ' + (isWishlisted ? 'active' : '') + '" onclick="event.stopPropagation(); toggleWishlistCloud(\'' + prod.id + '\')" title="Wishlist"><i class="fas fa-heart"></i></button></div><div class="product-card-img-wrap" onclick="event.stopPropagation(); directImageZoom(\'' + mainImg + '\')" title="Click to Zoom Image"><img src="' + mainImg + '" decoding="async" onerror="this.src=\'' + fallbackImg + '\'" alt="' + prod.name + '"></div><h3 style="cursor:pointer;" onclick="openProductDetailsModal(\'' + prod.id + '\')">' + prod.name + '</h3>' + occasionPillHtml + '<div class="card-rating-row"><span>★ ' + ratingVal + '</span><span style="color:#595959; font-size:11px;">' + ratingSubText + '</span></div>' + priceHtml + btnHtml + '</div>';
     });
 
     container.innerHTML = cardsHtml;
+    hasInitialProductGridRendered = true;
 
     renderHomePaginationBar(totalItems);
 }
@@ -1187,6 +1237,7 @@ function openProductDetailsModal(productId) {
 
     if (mainImgEl) {
         mainImgEl.src = defaultImages[0];
+        mainImgEl.decoding = "async";
         mainImgEl.style.cssText = "width:100%; max-height:360px; aspect-ratio:1/1; object-fit:contain; background:#ffffff; border-radius:8px; display:block; margin:0 auto;";
         mainImgEl.onclick = () => directImageZoom(mainImgEl.src);
         mainImgEl.title = "Click to Zoom";
@@ -1440,7 +1491,7 @@ function renderModalGallery(imgs) {
     thumbsContainer.innerHTML = "";
     if (imgs && imgs.length > 1) {
         imgs.forEach(img => {
-            thumbsContainer.innerHTML += '<img src="' + img + '" onerror="this.src=\'' + fallbackImg + '\'" style="width:55px; height:55px; aspect-ratio:1/1; object-fit:contain; background:#fff; border:1px solid #cbd5e1; border-radius:6px; cursor:pointer;" onclick="document.getElementById(\'pdm-main-img\').src=\'' + img + '\'">';
+            thumbsContainer.innerHTML += '<img src="' + img + '" decoding="async" onerror="this.src=\'' + fallbackImg + '\'" style="width:55px; height:55px; aspect-ratio:1/1; object-fit:contain; background:#fff; border:1px solid #cbd5e1; border-radius:6px; cursor:pointer;" onclick="document.getElementById(\'pdm-main-img\').src=\'' + img + '\'">';
         });
     }
 }
@@ -1525,7 +1576,7 @@ async function loadProductSpecificReviews(productId) {
         let reviewsHtml = "";
         reviews.forEach(r => {
             let stars = "★".repeat(r.rating || 5) + "☆".repeat(5 - (r.rating || 5));
-            let photoHtml = r.photoUrl ? '<img src="' + r.photoUrl + '" class="review-photo" onclick="directImageZoom(\'' + r.photoUrl + '\')" alt="Customer Real Pic">' : "";
+            let photoHtml = r.photoUrl ? '<img src="' + r.photoUrl + '" decoding="async" class="review-photo" onclick="directImageZoom(\'' + r.photoUrl + '\')" alt="Customer Real Pic">' : "";
 
             reviewsHtml += '<div class="review-card-item"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><strong style="color:var(--blue-primary); font-size:13px;">' + (r.customerName || 'Customer') + '</strong><span style="color:#f39c12; font-size:12px;">' + stars + '</span></div><p style="margin:0; font-size:12px; color:var(--text-primary);">' + (r.comment || '') + '</p>' + photoHtml + '<div style="font-size:10px; color:#595959; margin-top:5px;">' + (r.date || 'Recent') + '</div></div>';
         });
@@ -1826,6 +1877,7 @@ function displayPopup(data) {
 
     if (imgEl && data.imageUrl && data.imageUrl.trim() !== "") {
         imgEl.src = data.imageUrl;
+        imgEl.decoding = "async";
         imgEl.style.display = "block";
     }
 
@@ -1856,16 +1908,32 @@ function checkPromoPopup() {
 
 function closePopup() {
     const popup = document.getElementById('promo-popup');
+    if (popup) popup.classList.remove('show-modal');
     if (popup) popup.classList.remove('show-popup');
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-    checkSiteMaintenanceMode();
-    updateNavUserSlot();
-    updateCartCount();
-    fetchLiveProducts();
-    checkPromoPopup();
-    checkAndRenderTicker();
-    checkAndRenderSeasonalTheme();
-    checkAndRenderFlashSaleBanner(); // Render Meesho-style Flash Sale Banner
-});
+function initCustomZoneHome() {
+    if (document.getElementById('nav-user-slot-desktop') || document.getElementById('nav-user-slot-mobile')) {
+        updateNavUserSlot();
+    }
+    if (document.querySelectorAll('.cart-count').length > 0) {
+        updateCartCount();
+    }
+    if (document.getElementById('product-list')) {
+        fetchLiveProducts();
+    }
+
+    setTimeout(() => {
+        checkSiteMaintenanceMode();
+        checkPromoPopup();
+        checkAndRenderTicker();
+        checkAndRenderSeasonalTheme();
+        checkAndRenderFlashSaleBanner();
+    }, 0);
+}
+
+if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initCustomZoneHome, { once: true });
+} else {
+    initCustomZoneHome();
+}
