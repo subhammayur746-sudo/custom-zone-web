@@ -1084,6 +1084,7 @@ function renderHomeProducts(products) {
     renderHomePaginationBar(totalItems);
 }
 
+// UPDATED PAGINATION BAR (Fixed layout & mobile wrapping)
 function renderHomePaginationBar(totalItems) {
     let bar = document.getElementById('home-pagination-container');
     const container = document.getElementById('product-list');
@@ -1091,7 +1092,7 @@ function renderHomePaginationBar(totalItems) {
     if (!bar && container) {
         bar = document.createElement('div');
         bar.id = 'home-pagination-container';
-        bar.style.cssText = "grid-column: 1/-1; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 25px; padding: 15px 0;";
+        bar.style.cssText = "width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 25px auto; padding: 15px 10px; clear: both;";
         container.parentNode.insertBefore(bar, container.nextSibling);
     }
 
