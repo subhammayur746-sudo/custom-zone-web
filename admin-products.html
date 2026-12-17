@@ -147,7 +147,6 @@
                         <option value="Wallet">
                         <option value="BAG">
                         <option value="Voucher">
-                        </option>
                     </datalist>
                 </div>
             </div>
@@ -188,12 +187,13 @@
             </div>
 
             <div class="form-group" style="margin-top:15px;">
-                <label><i class="fas fa-images"></i> Product Photos (Instant Local Compress):</label>
+                <label><i class="fas fa-images"></i> Product Photos (Compress + ImgBB URL):</label>
                 <div class="upload-dropzone" onclick="document.getElementById('prod-file-input').click()">
                     <i class="fas fa-cloud-upload-alt" style="font-size:26px; color:#3498db; margin-bottom:6px;"></i>
                     <p style="margin:0; font-size:13px; font-weight:600; color:#2c3e50;">Click here to select images from Phone/PC</p>
                 </div>
                 <input type="file" id="prod-file-input" accept="image/*" multiple onchange="handleDirectImageUpload(this)" style="display:none;">
+                <small id="imgbb-upload-status" style="display:block; margin-top:6px; font-size:11.5px; color:#475569; font-weight:600;"></small>
                 <div class="preview-thumbs-wrapper" id="image-previews-container"></div>
             </div>
 
@@ -293,6 +293,8 @@
     </div>
 
     <script>
+        const IMGBB_API_KEY = ""; // Paste your ImgBB API key here
+
         let allProductsCache = [];
         let filteredProductsCache = [];
         let allVendorsCache = [];
@@ -326,6 +328,13 @@
 
         function isMainAdmin() {
             return (loggedInUser && loggedInUser.role !== 'staff');
+        }
+
+        function setUploadStatusText(msg, isError = false) {
+            const el = document.getElementById('imgbb-upload-status');
+            if (!el) return;
+            el.style.color = isError ? '#dc2626' : '#15803d';
+            el.innerText = msg || "";
         }
 
         async function loadVendorsDropdown() {
@@ -376,39 +385,86 @@
             }
         }
 
-        function compressImageToDataURL(file, callback) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.src = e.target.result;
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const maxDim = 320;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
-                    else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+        function compressImageToDataURL(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 800;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
 
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', 0.40));
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
                 };
-            };
-            reader.readAsDataURL(file);
+                reader.readAsDataURL(file);
+            });
         }
 
-        function handleDirectImageUpload(input) {
+        async function uploadImageToImgBB(dataUrl) {
+            if (!IMGBB_API_KEY || IMGBB_API_KEY.trim() === "") {
+                return { url: dataUrl, uploadedToImgBB: false };
+            }
+
+            const base64Clean = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+            const formData = new FormData();
+            formData.append("image", base64Clean);
+
+            const response = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY.trim())}`, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error("ImgBB HTTP " + response.status);
+            }
+
+            const result = await response.json();
+            const directUrl = result && result.data ? (result.data.url || result.data.display_url) : "";
+            if (!result.success || !directUrl) {
+                throw new Error("ImgBB invalid response");
+            }
+
+            return { url: directUrl, uploadedToImgBB: true };
+        }
+
+        async function handleDirectImageUpload(input) {
             const files = Array.from(input.files);
             if (!files.length) return;
 
-            files.forEach(file => {
-                compressImageToDataURL(file, (compressedBase64) => {
-                    uploadedProductImages.push(compressedBase64);
-                    renderImagePreviews();
-                });
-            });
+            setUploadStatusText("Uploading images...");
+            let hostedCount = 0;
+
+            for (const file of files) {
+                const compressed = await compressImageToDataURL(file);
+                try {
+                    const res = await uploadImageToImgBB(compressed);
+                    uploadedProductImages.push(res.url);
+                    if (res.uploadedToImgBB) hostedCount++;
+                } catch (err) {
+                    console.warn("ImgBB fallback used:", err);
+                    uploadedProductImages.push(compressed);
+                }
+                renderImagePreviews();
+            }
+
+            if (!IMGBB_API_KEY || IMGBB_API_KEY.trim() === "") {
+                setUploadStatusText("Added locally (set IMGBB_API_KEY for ImgBB URLs).", true);
+            } else if (hostedCount === files.length) {
+                setUploadStatusText(`✓ ${hostedCount} image(s) hosted on ImgBB.`);
+            } else {
+                setUploadStatusText(`Added ${files.length} image(s) (${hostedCount} via ImgBB).`, true);
+            }
+
             input.value = "";
         }
 
@@ -520,7 +576,7 @@
             refreshBulkVariantOptions();
         }
 
-        function handleVariantMultiImageUpload(input) {
+        async function handleVariantMultiImageUpload(input) {
             const files = Array.from(input.files);
             if (!files.length) return;
             const parent = input.parentElement;
@@ -530,13 +586,18 @@
             let currentImgs = [];
             try { currentImgs = JSON.parse(hiddenInput.value) || []; } catch(e) {}
 
-            files.forEach(file => {
-                compressImageToDataURL(file, (compressedBase64) => {
-                    currentImgs.push(compressedBase64);
-                    hiddenInput.value = JSON.stringify(currentImgs);
-                    renderVariantThumbnails(previewRow, currentImgs);
-                });
-            });
+            for (const file of files) {
+                const compressed = await compressImageToDataURL(file);
+                try {
+                    const res = await uploadImageToImgBB(compressed);
+                    currentImgs.push(res.url);
+                } catch (err) {
+                    console.warn("Variant ImgBB fallback used:", err);
+                    currentImgs.push(compressed);
+                }
+                hiddenInput.value = JSON.stringify(currentImgs);
+                renderVariantThumbnails(previewRow, currentImgs);
+            }
             input.value = "";
         }
 
@@ -835,6 +896,7 @@
             document.getElementById('prod-admin-note').value = prod.adminNote || "";
 
             uploadedProductImages = prod.images ? [...prod.images] : [];
+            setUploadStatusText("");
             renderImagePreviews();
 
             const toggleSizes = document.getElementById('toggle-sizes');
@@ -898,6 +960,7 @@
             document.getElementById('prod-discount-price').value = "";
             document.getElementById('prod-admin-note').value = "";
             uploadedProductImages = [];
+            setUploadStatusText("");
             renderImagePreviews();
 
             document.getElementById('toggle-sizes').checked = false;
