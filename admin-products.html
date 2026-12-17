@@ -293,21 +293,21 @@
     </div>
 
     <script>
-        const IMGBB_API_KEY = ""; // Paste your ImgBB API key here
+        window.CZ_IMGBB_API_KEY = ""; // Paste your ImgBB API key here
 
-        let allProductsCache = [];
-        let filteredProductsCache = [];
-        let allVendorsCache = [];
-        let uploadedProductImages = [];
-        let loggedInUser = JSON.parse(localStorage.getItem('cz_logged_in_user'));
+        var allProductsCache = [];
+        var filteredProductsCache = [];
+        var allVendorsCache = [];
+        var uploadedProductImages = [];
+        var loggedInUser = JSON.parse(localStorage.getItem('cz_logged_in_user'));
 
-        const PRODUCTS_PER_PAGE = 10;
-        let currentProductPage = 1;
+        var PRODUCTS_PER_PAGE = 10;
+        var currentProductPage = 1;
 
         if (!loggedInUser) {
             window.location.href = "admin-login.html";
         } else if (loggedInUser.role === 'staff') {
-            let perms = loggedInUser.permissions || [];
+            var perms = loggedInUser.permissions || [];
             if (!perms.includes('products')) {
                 alert("❌ Access Denied: You do not have permission to access Manage Products!");
                 window.location.href = "admin-dashboard.html";
@@ -315,8 +315,8 @@
         }
 
         function toggleSidebarMenu() {
-            const sb = document.getElementById('admin-sidebar');
-            const backdrop = document.getElementById('sidebar-backdrop');
+            var sb = document.getElementById('admin-sidebar');
+            var backdrop = document.getElementById('sidebar-backdrop');
             sb.classList.toggle('open');
             backdrop.style.display = sb.classList.contains('open') ? 'block' : 'none';
         }
@@ -330,29 +330,33 @@
             return (loggedInUser && loggedInUser.role !== 'staff');
         }
 
-        function setUploadStatusText(msg, isError = false) {
-            const el = document.getElementById('imgbb-upload-status');
+        function getImgbbApiKey() {
+            return String(window.CZ_IMGBB_API_KEY || "").trim();
+        }
+
+        function setUploadStatusText(msg, isError) {
+            var el = document.getElementById('imgbb-upload-status');
             if (!el) return;
             el.style.color = isError ? '#dc2626' : '#15803d';
             el.innerText = msg || "";
         }
 
         async function loadVendorsDropdown() {
-            const select = document.getElementById('prod-vendor-select');
-            const filterVendorSelect = document.getElementById('vendor-filter-select');
+            var select = document.getElementById('prod-vendor-select');
+            var filterVendorSelect = document.getElementById('vendor-filter-select');
 
             try {
-                const snap = await db.collection("staff").where("role", "==", "vendor").get();
+                var snap = await db.collection("staff").where("role", "==", "vendor").get();
                 allVendorsCache = [];
                 select.innerHTML = '<option value="">-- Direct In-House / No Vendor --</option>';
-                let filterHtml = '<option value="all">🏢 All Vendors / In-House</option><option value="In-House">In-House / Direct</option>';
+                var filterHtml = '<option value="all">🏢 All Vendors / In-House</option><option value="In-House">In-House / Direct</option>';
 
-                snap.forEach(doc => {
-                    let v = doc.data();
+                snap.forEach(function(doc) {
+                    var v = doc.data();
                     v.id = doc.id;
                     allVendorsCache.push(v);
-                    select.innerHTML += `<option value="${v.name}">${v.name} (${v.phone || 'No WA'})</option>`;
-                    filterHtml += `<option value="${v.name}">${v.name}</option>`;
+                    select.innerHTML += '<option value="' + v.name + '">' + v.name + ' (' + (v.phone || 'No WA') + ')</option>';
+                    filterHtml += '<option value="' + v.name + '">' + v.name + '</option>';
                 });
 
                 filterVendorSelect.innerHTML = filterHtml;
@@ -360,7 +364,7 @@
         }
 
         function handleMainCategoryChange(val) {
-            const customInput = document.getElementById('prod-custom-main-cat');
+            var customInput = document.getElementById('prod-custom-main-cat');
             if (val === '__custom__') {
                 customInput.style.display = 'block';
                 customInput.focus();
@@ -371,37 +375,37 @@
         }
 
         function calculateLiveDiscountPercentage() {
-            const actual = parseFloat(document.getElementById('prod-actual-price').value) || 0;
-            const discount = parseFloat(document.getElementById('prod-discount-price').value) || 0;
-            const previewEl = document.getElementById('live-discount-preview');
+            var actual = parseFloat(document.getElementById('prod-actual-price').value) || 0;
+            var discount = parseFloat(document.getElementById('prod-discount-price').value) || 0;
+            var previewEl = document.getElementById('live-discount-preview');
 
             if (actual > 0 && discount > 0 && discount < actual) {
-                const pct = Math.round(((actual - discount) / actual) * 100);
+                var pct = Math.round(((actual - discount) / actual) * 100);
                 previewEl.style.color = "#dc2626";
-                previewEl.innerText = `🔥 ${pct}% Discount applied (Save ₹${Math.round(actual - discount)})`;
+                previewEl.innerText = '🔥 ' + pct + '% Discount applied (Save ₹' + Math.round(actual - discount) + ')';
             } else {
                 previewEl.style.color = "#27ae60";
-                previewEl.innerText = `Regular price`;
+                previewEl.innerText = 'Regular price';
             }
         }
 
         function compressImageToDataURL(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
+            return new Promise(function(resolve) {
+                var reader = new FileReader();
                 reader.onload = function(e) {
-                    const img = new Image();
+                    var img = new Image();
                     img.src = e.target.result;
                     img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        const maxDim = 800;
-                        let w = img.width;
-                        let h = img.height;
+                        var canvas = document.createElement('canvas');
+                        var maxDim = 800;
+                        var w = img.width;
+                        var h = img.height;
                         if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
                         else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
 
                         canvas.width = w;
                         canvas.height = h;
-                        const ctx = canvas.getContext('2d');
+                        var ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, w, h);
                         resolve(canvas.toDataURL('image/jpeg', 0.72));
                     };
@@ -411,15 +415,16 @@
         }
 
         async function uploadImageToImgBB(dataUrl) {
-            if (!IMGBB_API_KEY || IMGBB_API_KEY.trim() === "") {
+            var apiKey = getImgbbApiKey();
+            if (!apiKey) {
                 return { url: dataUrl, uploadedToImgBB: false };
             }
 
-            const base64Clean = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
-            const formData = new FormData();
+            var base64Clean = dataUrl.indexOf(",") !== -1 ? dataUrl.split(",")[1] : dataUrl;
+            var formData = new FormData();
             formData.append("image", base64Clean);
 
-            const response = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY.trim())}`, {
+            var response = await fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(apiKey), {
                 method: "POST",
                 body: formData
             });
@@ -428,8 +433,8 @@
                 throw new Error("ImgBB HTTP " + response.status);
             }
 
-            const result = await response.json();
-            const directUrl = result && result.data ? (result.data.url || result.data.display_url) : "";
+            var result = await response.json();
+            var directUrl = result && result.data ? (result.data.url || result.data.display_url) : "";
             if (!result.success || !directUrl) {
                 throw new Error("ImgBB invalid response");
             }
@@ -438,16 +443,16 @@
         }
 
         async function handleDirectImageUpload(input) {
-            const files = Array.from(input.files);
+            var files = Array.from(input.files);
             if (!files.length) return;
 
             setUploadStatusText("Uploading images...");
-            let hostedCount = 0;
+            var hostedCount = 0;
 
-            for (const file of files) {
-                const compressed = await compressImageToDataURL(file);
+            for (var i = 0; i < files.length; i++) {
+                var compressed = await compressImageToDataURL(files[i]);
                 try {
-                    const res = await uploadImageToImgBB(compressed);
+                    var res = await uploadImageToImgBB(compressed);
                     uploadedProductImages.push(res.url);
                     if (res.uploadedToImgBB) hostedCount++;
                 } catch (err) {
@@ -457,27 +462,26 @@
                 renderImagePreviews();
             }
 
-            if (!IMGBB_API_KEY || IMGBB_API_KEY.trim() === "") {
-                setUploadStatusText("Added locally (set IMGBB_API_KEY for ImgBB URLs).", true);
+            if (!getImgbbApiKey()) {
+                setUploadStatusText("Added locally (set CZ_IMGBB_API_KEY for ImgBB URLs).", true);
             } else if (hostedCount === files.length) {
-                setUploadStatusText(`✓ ${hostedCount} image(s) hosted on ImgBB.`);
+                setUploadStatusText('✓ ' + hostedCount + ' image(s) hosted on ImgBB.');
             } else {
-                setUploadStatusText(`Added ${files.length} image(s) (${hostedCount} via ImgBB).`, true);
+                setUploadStatusText('Added ' + files.length + ' image(s) (' + hostedCount + ' via ImgBB).', true);
             }
 
             input.value = "";
         }
 
         function renderImagePreviews() {
-            const container = document.getElementById('image-previews-container');
+            var container = document.getElementById('image-previews-container');
             container.innerHTML = "";
-            uploadedProductImages.forEach((src, idx) => {
-                container.innerHTML += `
-                    <div class="thumb-preview-box">
-                        <img src="${src}">
-                        <button type="button" class="remove-thumb-btn" onclick="removeUploadedImage(${idx})">✕</button>
-                    </div>
-                `;
+            uploadedProductImages.forEach(function(src, idx) {
+                container.innerHTML += 
+                    '<div class="thumb-preview-box">' +
+                        '<img src="' + src + '">' +
+                        '<button type="button" class="remove-thumb-btn" onclick="removeUploadedImage(' + idx + ')">✕</button>' +
+                    '</div>';
             });
         }
 
@@ -487,7 +491,7 @@
         }
 
         function toggleSizeSection(isEnabled) {
-            const box = document.getElementById('sizes-container');
+            var box = document.getElementById('sizes-container');
             box.style.display = isEnabled ? 'block' : 'none';
             if (isEnabled && document.querySelectorAll('.size-item-box').length === 0) {
                 addSizeRow("M", 0);
@@ -496,30 +500,31 @@
             }
         }
 
-        function addSizeRow(name = "", extraPrice = 0) {
-            const list = document.getElementById('size-items-list');
-            const div = document.createElement('div');
+        function addSizeRow(name, extraPrice) {
+            name = name || "";
+            extraPrice = extraPrice || 0;
+            var list = document.getElementById('size-items-list');
+            var div = document.createElement('div');
             div.className = 'size-item-box';
-            div.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <div style="flex:1; min-width:140px;">
-                        <label style="font-size:10.5px; font-weight:bold;">Size / Dimension Name:</label>
-                        <input type="text" placeholder="e.g., S, M, XL" value="${name}" class="size-name" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>
-                    </div>
-                    <div style="flex:1; min-width:140px;">
-                        <label style="font-size:10.5px; font-weight:bold;">Extra Price to Add (₹):</label>
-                        <input type="number" placeholder="0 for no extra" value="${extraPrice}" class="size-extra-price" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;">
-                    </div>
-                    <div style="padding-top:16px;">
-                        <button type="button" onclick="this.parentElement.parentElement.remove()" style="background:#e74c3c; color:white; border:none; padding:6px 10px; border-radius:3px; font-size:11px; cursor:pointer;">✕ Delete</button>
-                    </div>
-                </div>
-            `;
+            div.innerHTML = 
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                    '<div style="flex:1; min-width:140px;">' +
+                        '<label style="font-size:10.5px; font-weight:bold;">Size / Dimension Name:</label>' +
+                        '<input type="text" placeholder="e.g., S, M, XL" value="' + name + '" class="size-name" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>' +
+                    '</div>' +
+                    '<div style="flex:1; min-width:140px;">' +
+                        '<label style="font-size:10.5px; font-weight:bold;">Extra Price to Add (₹):</label>' +
+                        '<input type="number" placeholder="0 for no extra" value="' + extraPrice + '" class="size-extra-price" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;">' +
+                    '</div>' +
+                    '<div style="padding-top:16px;">' +
+                        '<button type="button" onclick="this.parentElement.parentElement.remove()" style="background:#e74c3c; color:white; border:none; padding:6px 10px; border-radius:3px; font-size:11px; cursor:pointer;">✕ Delete</button>' +
+                    '</div>' +
+                '</div>';
             list.appendChild(div);
         }
 
         function toggleVariantSection(isEnabled) {
-            const box = document.getElementById('variants-container');
+            var box = document.getElementById('variants-container');
             box.style.display = isEnabled ? 'block' : 'none';
             if (isEnabled && document.querySelectorAll('.variant-item-box').length === 0) {
                 addVariantRow();
@@ -527,49 +532,53 @@
             refreshBulkVariantOptions();
         }
 
-        function addVariantRow(name = "", price = "", actualPrice = "", vendorCost = "", images = []) {
-            const list = document.getElementById('variant-items-list');
-            const currentCount = list.querySelectorAll('.variant-item-box').length;
+        function addVariantRow(name, price, actualPrice, vendorCost, images) {
+            name = name || "";
+            price = price || "";
+            actualPrice = actualPrice || "";
+            vendorCost = vendorCost || "";
+            images = images || [];
+
+            var list = document.getElementById('variant-items-list');
+            var currentCount = list.querySelectorAll('.variant-item-box').length;
             if (currentCount >= 10) {
                 alert("Maximum 10 variant options allowed per product.");
                 return;
             }
 
-            const imagesJson = JSON.stringify(Array.isArray(images) ? images : (images ? [images] : []));
+            var imagesJson = JSON.stringify(Array.isArray(images) ? images : (images ? [images] : []));
 
-            const div = document.createElement('div');
+            var div = document.createElement('div');
             div.className = 'variant-item-box';
-            div.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <strong style="font-size:12px; color:#2c3e50;">Option #${currentCount + 1}</strong>
-                    <button type="button" onclick="this.parentElement.parentElement.remove(); updateVariantAddButton(); refreshBulkVariantOptions();" style="background:#e74c3c; color:white; border:none; padding:3px 8px; border-radius:3px; font-size:11px; cursor:pointer;">✕ Delete</button>
-                </div>
-                <div class="variant-grid-fields">
-                    <div>
-                        <label style="font-size:10.5px; font-weight:bold;">Color / Design Name:</label>
-                        <input type="text" placeholder="e.g. Royal Blue" value="${name}" class="var-name" oninput="refreshBulkVariantOptions()" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>
-                    </div>
-                    <div>
-                        <label style="font-size:10.5px; font-weight:bold;">MRP (₹):</label>
-                        <input type="number" placeholder="MRP" value="${actualPrice}" class="var-actual-price" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;">
-                    </div>
-                    <div>
-                        <label style="font-size:10.5px; font-weight:bold;">Sale Price (₹):</label>
-                        <input type="number" placeholder="Sale Price" value="${price}" class="var-price" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>
-                    </div>
-                    <div>
-                        <label style="font-size:10.5px; font-weight:bold; color:#b45309;">Vendor Cost (₹):</label>
-                        <input type="number" placeholder="e.g. 179" value="${vendorCost}" class="var-vendor-cost" style="width:100%; padding:7px 10px; border:1px solid #fde68a; background:#fffbeb; border-radius:4px; font-size:12px;">
-                    </div>
-                </div>
-                
-                <div style="margin-top:8px; border-top:1px dashed #ddd; padding-top:8px;">
-                    <label style="font-size:11px; font-weight:bold; color:#475569;"><i class="fas fa-images"></i> Upload Variant Photos:</label>
-                    <input type="file" accept="image/*" multiple onchange="handleVariantMultiImageUpload(this)" style="font-size:11px; display:block; margin-top:4px;">
-                    <input type="hidden" class="var-images-data" value='${imagesJson.replace(/'/g, "&apos;")}'>
-                    <div class="var-images-preview-row" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
-                </div>
-            `;
+            div.innerHTML = 
+                '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+                    '<strong style="font-size:12px; color:#2c3e50;">Option #' + (currentCount + 1) + '</strong>' +
+                    '<button type="button" onclick="this.parentElement.parentElement.remove(); updateVariantAddButton(); refreshBulkVariantOptions();" style="background:#e74c3c; color:white; border:none; padding:3px 8px; border-radius:3px; font-size:11px; cursor:pointer;">✕ Delete</button>' +
+                '</div>' +
+                '<div class="variant-grid-fields">' +
+                    '<div>' +
+                        '<label style="font-size:10.5px; font-weight:bold;">Color / Design Name:</label>' +
+                        '<input type="text" placeholder="e.g. Royal Blue" value="' + name + '" class="var-name" oninput="refreshBulkVariantOptions()" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>' +
+                    '</div>' +
+                    '<div>' +
+                        '<label style="font-size:10.5px; font-weight:bold;">MRP (₹):</label>' +
+                        '<input type="number" placeholder="MRP" value="' + actualPrice + '" class="var-actual-price" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;">' +
+                    '</div>' +
+                    '<div>' +
+                        '<label style="font-size:10.5px; font-weight:bold;">Sale Price (₹):</label>' +
+                        '<input type="number" placeholder="Sale Price" value="' + price + '" class="var-price" style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>' +
+                    '</div>' +
+                    '<div>' +
+                        '<label style="font-size:10.5px; font-weight:bold; color:#b45309;">Vendor Cost (₹):</label>' +
+                        '<input type="number" placeholder="e.g. 179" value="' + vendorCost + '" class="var-vendor-cost" style="width:100%; padding:7px 10px; border:1px solid #fde68a; background:#fffbeb; border-radius:4px; font-size:12px;">' +
+                    '</div>' +
+                '</div>' +
+                '<div style="margin-top:8px; border-top:1px dashed #ddd; padding-top:8px;">' +
+                    '<label style="font-size:11px; font-weight:bold; color:#475569;"><i class="fas fa-images"></i> Upload Variant Photos:</label>' +
+                    '<input type="file" accept="image/*" multiple onchange="handleVariantMultiImageUpload(this)" style="font-size:11px; display:block; margin-top:4px;">' +
+                    '<input type="hidden" class="var-images-data" value=\'' + imagesJson.replace(/'/g, "&apos;") + '\'>' +
+                    '<div class="var-images-preview-row" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>' +
+                '</div>';
             list.appendChild(div);
             renderVariantThumbnails(div.querySelector('.var-images-preview-row'), Array.isArray(images) ? images : (images ? [images] : []));
             updateVariantAddButton();
@@ -577,19 +586,19 @@
         }
 
         async function handleVariantMultiImageUpload(input) {
-            const files = Array.from(input.files);
+            var files = Array.from(input.files);
             if (!files.length) return;
-            const parent = input.parentElement;
-            const hiddenInput = parent.querySelector('.var-images-data');
-            const previewRow = parent.querySelector('.var-images-preview-row');
+            var parent = input.parentElement;
+            var hiddenInput = parent.querySelector('.var-images-data');
+            var previewRow = parent.querySelector('.var-images-preview-row');
 
-            let currentImgs = [];
+            var currentImgs = [];
             try { currentImgs = JSON.parse(hiddenInput.value) || []; } catch(e) {}
 
-            for (const file of files) {
-                const compressed = await compressImageToDataURL(file);
+            for (var i = 0; i < files.length; i++) {
+                var compressed = await compressImageToDataURL(files[i]);
                 try {
-                    const res = await uploadImageToImgBB(compressed);
+                    var res = await uploadImageToImgBB(compressed);
                     currentImgs.push(res.url);
                 } catch (err) {
                     console.warn("Variant ImgBB fallback used:", err);
@@ -603,21 +612,20 @@
 
         function renderVariantThumbnails(container, imgs) {
             container.innerHTML = "";
-            imgs.forEach((src, idx) => {
-                const box = document.createElement('div');
+            imgs.forEach(function(src, idx) {
+                var box = document.createElement('div');
                 box.style.cssText = "position:relative; width:45px; height:45px; border-radius:4px; overflow:hidden; border:1px solid #cbd5e1;";
-                box.innerHTML = `
-                    <img src="${src}" style="width:100%; height:100%; object-fit:cover;">
-                    <span onclick="removeVariantImage(this, ${idx})" style="position:absolute; top:0; right:0; background:rgba(239,68,68,0.85); color:#fff; width:14px; height:14px; font-size:9px; display:flex; align-items:center; justify-content:center; cursor:pointer;">✕</span>
-                `;
+                box.innerHTML = 
+                    '<img src="' + src + '" style="width:100%; height:100%; object-fit:cover;">' +
+                    '<span onclick="removeVariantImage(this, ' + idx + ')" style="position:absolute; top:0; right:0; background:rgba(239,68,68,0.85); color:#fff; width:14px; height:14px; font-size:9px; display:flex; align-items:center; justify-content:center; cursor:pointer;">✕</span>';
                 container.appendChild(box);
             });
         }
 
         function removeVariantImage(btn, idx) {
-            const parentBox = btn.closest('.var-images-preview-row').parentElement;
-            const hiddenInput = parentBox.querySelector('.var-images-data');
-            let imgs = [];
+            var parentBox = btn.closest('.var-images-preview-row').parentElement;
+            var hiddenInput = parentBox.querySelector('.var-images-data');
+            var imgs = [];
             try { imgs = JSON.parse(hiddenInput.value) || []; } catch(e) {}
             imgs.splice(idx, 1);
             hiddenInput.value = JSON.stringify(imgs);
@@ -625,28 +633,28 @@
         }
 
         function updateVariantAddButton() {
-            const list = document.getElementById('variant-items-list');
-            const count = list.querySelectorAll('.variant-item-box').length;
-            const btn = document.getElementById('btn-add-variant-row');
+            var list = document.getElementById('variant-items-list');
+            var count = list.querySelectorAll('.variant-item-box').length;
+            var btn = document.getElementById('btn-add-variant-row');
             if (btn) btn.style.display = count >= 10 ? 'none' : 'inline-block';
         }
 
         function getAvailableVariantNames() {
-            let names = [];
-            document.querySelectorAll('.variant-item-box .var-name').forEach(input => {
-                let v = input.value.trim();
+            var names = [];
+            document.querySelectorAll('.variant-item-box .var-name').forEach(function(input) {
+                var v = input.value.trim();
                 if (v && !names.includes(v)) names.push(v);
             });
             return names;
         }
 
         function refreshBulkVariantOptions() {
-            let varNames = getAvailableVariantNames();
-            document.querySelectorAll('.qty-tier-item-box .qty-variant-select').forEach(select => {
-                let currVal = select.getAttribute('data-saved-val') || select.value || "all";
-                let html = '<option value="all">-- All Variants / Colors --</option>';
-                varNames.forEach(n => {
-                    html += `<option value="${n}">${n}</option>`;
+            var varNames = getAvailableVariantNames();
+            document.querySelectorAll('.qty-tier-item-box .qty-variant-select').forEach(function(select) {
+                var currVal = select.getAttribute('data-saved-val') || select.value || "all";
+                var html = '<option value="all">-- All Variants / Colors --</option>';
+                varNames.forEach(function(n) {
+                    html += '<option value="' + n + '">' + n + '</option>';
                 });
                 select.innerHTML = html;
                 select.value = currVal;
@@ -654,57 +662,64 @@
         }
 
         function toggleQtyPricingSection(isEnabled) {
-            const box = document.getElementById('qty-pricing-container');
+            var box = document.getElementById('qty-pricing-container');
             box.style.display = isEnabled ? 'block' : 'none';
             if (isEnabled && document.querySelectorAll('.qty-tier-item-box').length === 0) {
                 addQtyTierRow(10, 799, 700, "all");
             }
         }
 
-        function addQtyTierRow(minQty = "", packagePrice = "", vendorCost = "", targetVariant = "all") {
-            const list = document.getElementById('qty-tier-items-list');
-            const varNames = getAvailableVariantNames();
+        function addQtyTierRow(minQty, packagePrice, vendorCost, targetVariant) {
+            minQty = minQty || "";
+            packagePrice = packagePrice || "";
+            vendorCost = vendorCost || "";
+            targetVariant = targetVariant || "all";
+
+            var list = document.getElementById('qty-tier-items-list');
+            var varNames = getAvailableVariantNames();
             
-            let optionsHtml = '<option value="all">-- All Variants / Colors --</option>';
-            varNames.forEach(n => {
-                optionsHtml += `<option value="${n}">${n}</option>`;
+            var optionsHtml = '<option value="all">-- All Variants / Colors --</option>';
+            varNames.forEach(function(n) {
+                optionsHtml += '<option value="' + n + '">' + n + '</option>';
             });
 
-            const div = document.createElement('div');
+            var div = document.createElement('div');
             div.className = 'qty-tier-item-box';
-            div.innerHTML = `
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    <div style="flex:1.2; min-width:140px;">
-                        <label style="font-size:11px; font-weight:bold; color:#166534;"><i class="fas fa-layer-group"></i> Variant:</label>
-                        <select class="qty-variant-select" data-saved-val="${targetVariant || 'all'}" onchange="this.setAttribute('data-saved-val', this.value)" style="width:100%; padding:7px 8px; border:1px solid #86efac; background:#fff; border-radius:4px; font-size:12px; font-weight:600;">
-                            ${optionsHtml}
-                        </select>
-                    </div>
-                    <div style="flex:0.7; min-width:75px;">
-                        <label style="font-size:11px; font-weight:bold;">Qty (PCS):</label>
-                        <input type="number" min="1" placeholder="e.g. 10" value="${minQty}" class="qty-min-val" style="width:100%; padding:7px 8px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>
-                    </div>
-                    <div style="flex:0.9; min-width:95px;">
-                        <label style="font-size:11px; font-weight:bold;">Selling (₹):</label>
-                        <input type="number" min="1" placeholder="e.g. 799" value="${packagePrice}" class="qty-price-val" style="width:100%; padding:7px 8px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>
-                    </div>
-                    <div style="flex:0.9; min-width:95px;">
-                        <label style="font-size:11px; font-weight:bold; color:#b45309;">Vendor Cost(₹):</label>
-                        <input type="number" min="0" placeholder="e.g. 700" value="${vendorCost}" class="qty-vendor-cost-val" style="width:100%; padding:7px 8px; border:1px solid #fde68a; background:#fffbeb; border-radius:4px; font-size:12px;" required>
-                    </div>
-                    <div style="padding-top:16px;">
-                        <button type="button" onclick="this.parentElement.parentElement.parentElement.remove()" style="background:#e74c3c; color:white; border:none; padding:7px 10px; border-radius:4px; font-size:11px; cursor:pointer;">✕</button>
-                    </div>
-                </div>
-            `;
+            div.innerHTML = 
+                '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+                    '<div style="flex:1.2; min-width:140px;">' +
+                        '<label style="font-size:11px; font-weight:bold; color:#166534;"><i class="fas fa-layer-group"></i> Variant:</label>' +
+                        '<select class="qty-variant-select" data-saved-val="' + targetVariant + '" onchange="this.setAttribute(\'data-saved-val\', this.value)" style="width:100%; padding:7px 8px; border:1px solid #86efac; background:#fff; border-radius:4px; font-size:12px; font-weight:600;">' +
+                            optionsHtml +
+                        '</select>' +
+                    '</div>' +
+                    '<div style="flex:0.7; min-width:75px;">' +
+                        '<label style="font-size:11px; font-weight:bold;">Qty (PCS):</label>' +
+                        '<input type="number" min="1" placeholder="e.g. 10" value="' + minQty + '" class="qty-min-val" style="width:100%; padding:7px 8px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>' +
+                    '</div>' +
+                    '<div style="flex:0.9; min-width:95px;">' +
+                        '<label style="font-size:11px; font-weight:bold;">Selling (₹):</label>' +
+                        '<input type="number" min="1" placeholder="e.g. 799" value="' + packagePrice + '" class="qty-price-val" style="width:100%; padding:7px 8px; border:1px solid #ccc; border-radius:4px; font-size:12px;" required>' +
+                    '</div>' +
+                    '<div style="flex:0.9; min-width:95px;">' +
+                        '<label style="font-size:11px; font-weight:bold; color:#b45309;">Vendor Cost(₹):</label>' +
+                        '<input type="number" min="0" placeholder="e.g. 700" value="' + vendorCost + '" class="qty-vendor-cost-val" style="width:100%; padding:7px 8px; border:1px solid #fde68a; background:#fffbeb; border-radius:4px; font-size:12px;" required>' +
+                    '</div>' +
+                    '<div style="padding-top:16px;">' +
+                        '<button type="button" onclick="this.parentElement.parentElement.parentElement.remove()" style="background:#e74c3c; color:white; border:none; padding:7px 10px; border-radius:4px; font-size:11px; cursor:pointer;">✕</button>' +
+                    '</div>' +
+                '</div>';
             list.appendChild(div);
-            div.querySelector('.qty-variant-select').value = targetVariant || "all";
+            div.querySelector('.qty-variant-select').value = targetVariant;
         }
 
         async function fetchAdminProducts() {
-            const tbody = document.getElementById('admin-product-table');
+            var tbody = document.getElementById('admin-product-table');
             try {
-                const snapshot = await db.collection("products").get();
+                if (typeof db === "undefined" || !db) {
+                    throw new Error("Firestore DB not initialized");
+                }
+                var snapshot = await db.collection("products").get();
                 allProductsCache = [];
                 tbody.innerHTML = "";
 
@@ -715,8 +730,8 @@
                     return;
                 }
 
-                snapshot.forEach(doc => {
-                    let prod = doc.data();
+                snapshot.forEach(function(doc) {
+                    var prod = doc.data();
                     prod.id = doc.id;
                     allProductsCache.push(prod);
                 });
@@ -725,15 +740,16 @@
                 filterAdminProducts();
 
             } catch(e) {
-                tbody.innerHTML = "<tr><td colspan='6' style='color:#e74c3c; text-align:center; padding:15px;'>Error loading inventory.</td></tr>";
+                console.error("Admin inventory load error:", e);
+                tbody.innerHTML = "<tr><td colspan='6' style='color:#e74c3c; text-align:center; padding:15px;'>Error loading inventory: " + (e.message || e) + "</td></tr>";
             }
         }
 
         async function toggleProductActiveStatus(productId, currentStatus) {
-            let newStatus = !currentStatus;
+            var newStatus = !currentStatus;
             try {
                 await db.collection("products").doc(productId).update({ isActive: newStatus });
-                let p = allProductsCache.find(x => x.id === productId);
+                var p = allProductsCache.find(function(x) { return x.id === productId; });
                 if (p) p.isActive = newStatus;
                 filterAdminProducts();
             } catch(e) {
@@ -742,65 +758,66 @@
         }
 
         function renderPaginatedProducts() {
-            const tbody = document.getElementById('admin-product-table');
+            var tbody = document.getElementById('admin-product-table');
             tbody.innerHTML = "";
 
-            let totalItems = filteredProductsCache.length;
+            var totalItems = filteredProductsCache.length;
             if (totalItems === 0) {
                 tbody.innerHTML = "<tr><td colspan='6' style='text-align:center; padding:20px; color:#7f8c8d;'>No products match your filter criteria.</td></tr>";
                 renderPaginationControls(0);
                 return;
             }
 
-            let startIndex = (currentProductPage - 1) * PRODUCTS_PER_PAGE;
-            let endIndex = Math.min(startIndex + PRODUCTS_PER_PAGE, totalItems);
-            let pageSlice = filteredProductsCache.slice(startIndex, endIndex);
+            var startIndex = (currentProductPage - 1) * PRODUCTS_PER_PAGE;
+            var endIndex = Math.min(startIndex + PRODUCTS_PER_PAGE, totalItems);
+            var pageSlice = filteredProductsCache.slice(startIndex, endIndex);
 
-            let canDelete = isMainAdmin();
+            var canDelete = isMainAdmin();
 
-            pageSlice.forEach(p => {
-                let img = p.images && p.images.length > 0 ? p.images[0] : 'assets/images/logo.png';
-                let vendorBadge = p.vendorName ? `<span style="background:#e0e7ff; color:#3730a3; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;"><i class="fas fa-truck-loading"></i> Vendor: ${p.vendorName} (Base Cost: ₹${p.vendorCost || 0})</span>` : `<span style="background:#f1f5f9; color:#475569; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;">In-House</span>`;
+            pageSlice.forEach(function(p) {
+                var img = p.images && p.images.length > 0 ? p.images[0] : 'assets/images/logo.png';
+                var vendorBadge = p.vendorName ? '<span style="background:#e0e7ff; color:#3730a3; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;"><i class="fas fa-truck-loading"></i> Vendor: ' + p.vendorName + ' (Base Cost: ₹' + (p.vendorCost || 0) + ')</span>' : '<span style="background:#f1f5f9; color:#475569; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block; margin-top:3px;">In-House</span>';
                 
-                let sizeBadge = (p.hasSizes && p.sizes && p.sizes.length > 0) ? `<span style="background:#ca8a04; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">${p.sizes.length} Sizes</span> ` : '';
-                let variantBadge = (p.hasVariants && p.variants && p.variants.length > 0) ? `<span style="background:#2c3e50; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">${p.variants.length} Colors</span> ` : '';
-                let qtyBadge = (p.hasQtyPricing && p.qtyTiers && p.qtyTiers.length > 0) ? `<span style="background:#16a34a; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">Bulk Package</span>` : '';
+                var sizeBadge = (p.hasSizes && p.sizes && p.sizes.length > 0) ? '<span style="background:#ca8a04; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">' + p.sizes.length + ' Sizes</span> ' : '';
+                var variantBadge = (p.hasVariants && p.variants && p.variants.length > 0) ? '<span style="background:#2c3e50; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">' + p.variants.length + ' Colors</span> ' : '';
+                var qtyBadge = (p.hasQtyPricing && p.qtyTiers && p.qtyTiers.length > 0) ? '<span style="background:#16a34a; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">Bulk Package</span>' : '';
 
-                let discountPrice = parseInt(p.discountPrice || p.price) || 0;
-                let isActive = p.isActive !== false;
+                var discountPrice = parseInt(p.discountPrice || p.price) || 0;
+                var isActive = p.isActive !== false;
 
-                tbody.innerHTML += `
-                    <tr>
-                        <td>
-                            <div style="width:48px; height:48px; background:#f8fafc; border:1px solid #ddd; border-radius:6px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                                <img src="${img}" style="max-width:100%; max-height:100%; object-fit:contain;">
-                            </div>
-                        </td>
-                        <td>
-                            <strong style="color:#2c3e50; font-size:14px;">${p.name}</strong><br>
-                            ${vendorBadge}
-                        </td>
-                        <td><span style="background:#f8f9fa; color:#2c3e50; padding:3px 8px; border-radius:4px; font-weight:600; font-size:12px; border:1px solid #eee;">${p.mainCategory} • ${p.subCategory || '-'}</span></td>
-                        <td><strong style="color:#27ae60; font-size:14px;">₹${discountPrice}</strong><br>${sizeBadge}${variantBadge}${qtyBadge}</td>
-                        <td>
-                            <button onclick="toggleProductActiveStatus('${p.id}', ${isActive})" style="background:${isActive ? '#dcfce7' : '#fee2e2'}; color:${isActive ? '#15803d' : '#b91c1c'}; border:1px solid ${isActive ? '#bbf7d0' : '#fecaca'}; padding:5px 12px; border-radius:20px; font-weight:bold; font-size:11.5px; cursor:pointer;" title="Click to Toggle Status">
-                                ${isActive ? '● Active' : '○ Inactive'}
-                            </button>
-                        </td>
-                        <td style="white-space:nowrap;">
-                            <button onclick="editProduct('${p.id}')" style="background:#3498db; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;" title="Edit Product"><i class="fas fa-edit"></i></button>
-                            ${canDelete ? `<button onclick="deleteProduct('${p.id}')" style="background:#e74c3c; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; margin-left:3px;" title="Delete Product"><i class="fas fa-trash"></i></button>` : ''}
-                        </td>
-                    </tr>
-                `;
+                tbody.innerHTML += 
+                    '<tr>' +
+                        '<td>' +
+                            '<div style="width:48px; height:48px; background:#f8fafc; border:1px solid #ddd; border-radius:6px; display:flex; align-items:center; justify-content:center; overflow:hidden;">' +
+                                '<img src="' + img + '" style="max-width:100%; max-height:100%; object-fit:contain;">' +
+                            '</div>' +
+                        '</td>' +
+                        '<td>' +
+                            '<strong style="color:#2c3e50; font-size:14px;">' + p.name + '</strong><br>' +
+                            vendorBadge +
+                        '</td>' +
+                        '<td><span style="background:#f8f9fa; color:#2c3e50; padding:3px 8px; border-radius:4px; font-weight:600; font-size:12px; border:1px solid #eee;">' + p.mainCategory + ' • ' + (p.subCategory || '-') + '</span></td>' +
+                        '<td><strong style="color:#27ae60; font-size:14px;">₹' + discountPrice + '</strong><br>' + sizeBadge + variantBadge + qtyBadge + '</td>' +
+                        '<td>' +
+                            '<button onclick="toggleProductActiveStatus(\'' + p.id + '\', ' + isActive + ')" style="background:' + (isActive ? '#dcfce7' : '#fee2e2') + '; color:' + (isActive ? '#15803d' : '#b91c1c') + '; border:1px solid ' + (isActive ? '#bbf7d0' : '#fecaca') + '; padding:5px 12px; border-radius:20px; font-weight:bold; font-size:11.5px; cursor:pointer;" title="Click to Toggle Status">' +
+                                (isActive ? '● Active' : '○ Inactive') +
+                            '</button>' +
+                        '</td>' +
+                        '<td style="white-space:nowrap;">' +
+                            '<button onclick="editProduct(\'' + p.id + '\')" style="background:#3498db; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;" title="Edit Product"><i class="fas fa-edit"></i></button>' +
+                            (canDelete ? '<button onclick="deleteProduct(\'' + p.id + '\')" style="background:#e74c3c; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; margin-left:3px;" title="Delete Product"><i class="fas fa-trash"></i></button>' : '') +
+                        '</td>' +
+                    '</tr>';
             });
 
             renderPaginationControls(totalItems, startIndex + 1, endIndex);
         }
 
-        function renderPaginationControls(totalItems, currentFrom = 0, currentTo = 0) {
-            const infoText = document.getElementById('pagination-info-text');
-            const btnsSlot = document.getElementById('pagination-buttons-slot');
+        function renderPaginationControls(totalItems, currentFrom, currentTo) {
+            currentFrom = currentFrom || 0;
+            currentTo = currentTo || 0;
+            var infoText = document.getElementById('pagination-info-text');
+            var btnsSlot = document.getElementById('pagination-buttons-slot');
 
             if (totalItems === 0) {
                 infoText.innerText = "No products to display";
@@ -808,38 +825,38 @@
                 return;
             }
 
-            let totalPages = Math.ceil(totalItems / PRODUCTS_PER_PAGE);
-            infoText.innerText = `Showing ${currentFrom}-${currentTo} of ${totalItems} products (Page ${currentProductPage} of ${totalPages})`;
+            var totalPages = Math.ceil(totalItems / PRODUCTS_PER_PAGE);
+            infoText.innerText = 'Showing ' + currentFrom + '-' + currentTo + ' of ' + totalItems + ' products (Page ' + currentProductPage + ' of ' + totalPages + ')';
 
-            let html = "";
-            html += `<button class="page-btn" onclick="goToProductPage(${currentProductPage - 1})" ${currentProductPage === 1 ? 'disabled' : ''}>&laquo; Prev</button>`;
+            var html = "";
+            html += '<button class="page-btn" onclick="goToProductPage(' + (currentProductPage - 1) + ')" ' + (currentProductPage === 1 ? 'disabled' : '') + '>&laquo; Prev</button>';
 
-            let startPage = Math.max(1, currentProductPage - 2);
-            let endPage = Math.min(totalPages, currentProductPage + 2);
+            var startPage = Math.max(1, currentProductPage - 2);
+            var endPage = Math.min(totalPages, currentProductPage + 2);
 
-            for (let i = startPage; i <= endPage; i++) {
-                html += `<button class="page-btn ${i === currentProductPage ? 'active' : ''}" onclick="goToProductPage(${i})">${i}</button>`;
+            for (var i = startPage; i <= endPage; i++) {
+                html += '<button class="page-btn ' + (i === currentProductPage ? 'active' : '') + '" onclick="goToProductPage(' + i + ')">' + i + '</button>';
             }
 
-            html += `<button class="page-btn" onclick="goToProductPage(${currentProductPage + 1})" ${currentProductPage === totalPages ? 'disabled' : ''}>Next &raquo;</button>`;
+            html += '<button class="page-btn" onclick="goToProductPage(' + (currentProductPage + 1) + ')" ' + (currentProductPage === totalPages ? 'disabled' : '') + '>Next &raquo;</button>';
             btnsSlot.innerHTML = html;
         }
 
         function goToProductPage(page) {
-            let totalPages = Math.ceil(filteredProductsCache.length / PRODUCTS_PER_PAGE);
+            var totalPages = Math.ceil(filteredProductsCache.length / PRODUCTS_PER_PAGE);
             if (page < 1 || page > totalPages) return;
             currentProductPage = page;
             renderPaginatedProducts();
         }
 
         function filterAdminProducts() {
-            let statusFilter = document.getElementById('status-filter-select').value;
-            let vendorFilter = document.getElementById('vendor-filter-select').value;
-            let term = document.getElementById('search-prod-input').value.toLowerCase().trim();
+            var statusFilter = document.getElementById('status-filter-select').value;
+            var vendorFilter = document.getElementById('vendor-filter-select').value;
+            var term = document.getElementById('search-prod-input').value.toLowerCase().trim();
 
-            filteredProductsCache = allProductsCache.filter(p => {
-                let isActive = p.isActive !== false;
-                let pVendor = (p.vendorName || "").trim();
+            filteredProductsCache = allProductsCache.filter(function(p) {
+                var isActive = p.isActive !== false;
+                var pVendor = (p.vendorName || "").trim();
                 if (!pVendor) pVendor = "In-House";
 
                 if (statusFilter === 'active' && !isActive) return false;
@@ -853,8 +870,8 @@
                     }
                 }
 
-                let matchName = p.name.toLowerCase().includes(term);
-                let matchCat = (p.subCategory && p.subCategory.toLowerCase().includes(term)) || (p.mainCategory && p.mainCategory.toLowerCase().includes(term));
+                var matchName = p.name.toLowerCase().includes(term);
+                var matchCat = (p.subCategory && p.subCategory.toLowerCase().includes(term)) || (p.mainCategory && p.mainCategory.toLowerCase().includes(term));
 
                 return matchName || matchCat;
             });
@@ -864,19 +881,19 @@
         }
 
         function editProduct(id) {
-            let prod = allProductsCache.find(p => p.id === id);
+            var prod = allProductsCache.find(function(p) { return p.id === id; });
             if (!prod) return;
 
-            document.getElementById('form-heading').innerHTML = `<i class="fas fa-edit"></i> Edit Product`;
+            document.getElementById('form-heading').innerHTML = '<i class="fas fa-edit"></i> Edit Product';
             document.getElementById('prod-doc-id').value = prod.id;
             document.getElementById('prod-name').value = prod.name || "";
             document.getElementById('prod-vendor-select').value = prod.vendorName || "";
             document.getElementById('prod-vendor-cost').value = prod.vendorCost || "";
             document.getElementById('prod-old-discount-price').value = prod.discountPrice || prod.price || 0;
 
-            const mainCatSelect = document.getElementById('prod-main-cat');
-            const customCatInput = document.getElementById('prod-custom-main-cat');
-            let isPreset = ["Handmade", "Customized", "Gift cards", "CASUAL ITEM"].includes(prod.mainCategory);
+            var mainCatSelect = document.getElementById('prod-main-cat');
+            var customCatInput = document.getElementById('prod-custom-main-cat');
+            var isPreset = ["Handmade", "Customized", "Gift cards", "CASUAL ITEM"].includes(prod.mainCategory);
 
             if (isPreset) {
                 mainCatSelect.value = prod.mainCategory;
@@ -895,31 +912,31 @@
             document.getElementById('prod-custom-type').value = prod.customType || "none";
             document.getElementById('prod-admin-note').value = prod.adminNote || "";
 
-            uploadedProductImages = prod.images ? [...prod.images] : [];
+            uploadedProductImages = prod.images ? prod.images.slice() : [];
             setUploadStatusText("");
             renderImagePreviews();
 
-            const toggleSizes = document.getElementById('toggle-sizes');
-            const sizeList = document.getElementById('size-items-list');
+            var toggleSizes = document.getElementById('toggle-sizes');
+            var sizeList = document.getElementById('size-items-list');
             sizeList.innerHTML = "";
             if (prod.hasSizes && Array.isArray(prod.sizes) && prod.sizes.length > 0) {
                 toggleSizes.checked = true;
                 document.getElementById('sizes-container').style.display = 'block';
-                prod.sizes.forEach(s => addSizeRow(s.name, s.extraPrice || 0));
+                prod.sizes.forEach(function(s) { addSizeRow(s.name, s.extraPrice || 0); });
             } else {
                 toggleSizes.checked = false;
                 document.getElementById('sizes-container').style.display = 'none';
             }
 
-            const toggle = document.getElementById('toggle-variants');
-            const list = document.getElementById('variant-items-list');
+            var toggle = document.getElementById('toggle-variants');
+            var list = document.getElementById('variant-items-list');
             list.innerHTML = "";
 
             if (prod.hasVariants && Array.isArray(prod.variants) && prod.variants.length > 0) {
                 toggle.checked = true;
                 toggleVariantSection(true);
-                prod.variants.forEach(v => {
-                    let varImgs = v.images || (v.image ? [v.image] : []);
+                prod.variants.forEach(function(v) {
+                    var varImgs = v.images || (v.image ? [v.image] : []);
                     addVariantRow(v.name, v.price, v.actualPrice || "", v.vendorCost || "", varImgs);
                 });
             } else {
@@ -927,14 +944,14 @@
                 toggleVariantSection(false);
             }
 
-            const toggleQty = document.getElementById('toggle-qty-pricing');
-            const qtyList = document.getElementById('qty-tier-items-list');
+            var toggleQty = document.getElementById('toggle-qty-pricing');
+            var qtyList = document.getElementById('qty-tier-items-list');
             qtyList.innerHTML = "";
 
             if (prod.hasQtyPricing && Array.isArray(prod.qtyTiers) && prod.qtyTiers.length > 0) {
                 toggleQty.checked = true;
                 document.getElementById('qty-pricing-container').style.display = 'block';
-                prod.qtyTiers.forEach(t => addQtyTierRow(t.minQty, t.price, t.vendorCost || 0, t.targetVariant || "all"));
+                prod.qtyTiers.forEach(function(t) { addQtyTierRow(t.minQty, t.price, t.vendorCost || 0, t.targetVariant || "all"); });
             } else {
                 toggleQty.checked = false;
                 document.getElementById('qty-pricing-container').style.display = 'none';
@@ -947,7 +964,7 @@
         }
 
         function resetProductForm() {
-            document.getElementById('form-heading').innerHTML = `<i class="fas fa-plus-circle"></i> Add New Product`;
+            document.getElementById('form-heading').innerHTML = '<i class="fas fa-plus-circle"></i> Add New Product';
             document.getElementById('prod-doc-id').value = "";
             document.getElementById('prod-name').value = "";
             document.getElementById('prod-vendor-select').value = "";
@@ -978,45 +995,45 @@
         }
 
         async function saveProductCloud() {
-            const id = document.getElementById('prod-doc-id').value;
-            const name = document.getElementById('prod-name').value.trim();
-            const vendorName = document.getElementById('prod-vendor-select').value;
-            const vendorCost = parseInt(document.getElementById('prod-vendor-cost').value) || 0;
+            var id = document.getElementById('prod-doc-id').value;
+            var name = document.getElementById('prod-name').value.trim();
+            var vendorName = document.getElementById('prod-vendor-select').value;
+            var vendorCost = parseInt(document.getElementById('prod-vendor-cost').value) || 0;
             
-            let mainCat = document.getElementById('prod-main-cat').value;
+            var mainCat = document.getElementById('prod-main-cat').value;
             if (mainCat === '__custom__') {
                 mainCat = document.getElementById('prod-custom-main-cat').value.trim() || "Handmade";
             }
 
-            const subCat = document.getElementById('prod-sub-cat').value.trim();
-            const actualPrice = parseInt(document.getElementById('prod-actual-price').value) || 0;
-            const discountPrice = parseInt(document.getElementById('prod-discount-price').value) || 0;
-            const customType = document.getElementById('prod-custom-type').value;
-            const adminNote = document.getElementById('prod-admin-note').value.trim();
-            const isSizesEnabled = document.getElementById('toggle-sizes').checked;
-            const isVariantsEnabled = document.getElementById('toggle-variants').checked;
-            const isQtyPricingEnabled = document.getElementById('toggle-qty-pricing').checked;
+            var subCat = document.getElementById('prod-sub-cat').value.trim();
+            var actualPrice = parseInt(document.getElementById('prod-actual-price').value) || 0;
+            var discountPrice = parseInt(document.getElementById('prod-discount-price').value) || 0;
+            var customType = document.getElementById('prod-custom-type').value;
+            var adminNote = document.getElementById('prod-admin-note').value.trim();
+            var isSizesEnabled = document.getElementById('toggle-sizes').checked;
+            var isVariantsEnabled = document.getElementById('toggle-variants').checked;
+            var isQtyPricingEnabled = document.getElementById('toggle-qty-pricing').checked;
 
             if (!name) { alert("Please provide product name."); return; }
             if (actualPrice <= 0 || discountPrice <= 0) { alert("Please enter valid prices."); return; }
 
-            let sizes = [];
+            var sizes = [];
             if (isSizesEnabled) {
-                document.querySelectorAll('.size-item-box').forEach(r => {
-                    let sName = r.querySelector('.size-name').value.trim();
-                    let sExtra = parseInt(r.querySelector('.size-extra-price').value) || 0;
+                document.querySelectorAll('.size-item-box').forEach(function(r) {
+                    var sName = r.querySelector('.size-name').value.trim();
+                    var sExtra = parseInt(r.querySelector('.size-extra-price').value) || 0;
                     if (sName) sizes.push({ name: sName, extraPrice: sExtra });
                 });
             }
 
-            let variants = [];
+            var variants = [];
             if (isVariantsEnabled) {
-                document.querySelectorAll('.variant-item-box').forEach(r => {
-                    let vName = r.querySelector('.var-name').value.trim();
-                    let vActual = parseInt(r.querySelector('.var-actual-price').value) || actualPrice;
-                    let vPrice = parseInt(r.querySelector('.var-price').value) || discountPrice;
-                    let vVendorCost = parseInt(r.querySelector('.var-vendor-cost').value) || vendorCost;
-                    let vImages = [];
+                document.querySelectorAll('.variant-item-box').forEach(function(r) {
+                    var vName = r.querySelector('.var-name').value.trim();
+                    var vActual = parseInt(r.querySelector('.var-actual-price').value) || actualPrice;
+                    var vPrice = parseInt(r.querySelector('.var-price').value) || discountPrice;
+                    var vVendorCost = parseInt(r.querySelector('.var-vendor-cost').value) || vendorCost;
+                    var vImages = [];
                     try { vImages = JSON.parse(r.querySelector('.var-images-data').value) || []; } catch(e) {}
 
                     if (vName) {
@@ -1033,20 +1050,20 @@
                 });
             }
 
-            let qtyTiers = [];
+            var qtyTiers = [];
             if (isQtyPricingEnabled) {
-                document.querySelectorAll('.qty-tier-item-box').forEach(r => {
-                    let targetVar = r.querySelector('.qty-variant-select').value;
-                    let minQ = parseInt(r.querySelector('.qty-min-val').value) || 1;
-                    let pkgPrice = parseInt(r.querySelector('.qty-price-val').value) || discountPrice;
-                    let pkgVendorCost = parseInt(r.querySelector('.qty-vendor-cost-val').value) || 0;
+                document.querySelectorAll('.qty-tier-item-box').forEach(function(r) {
+                    var targetVar = r.querySelector('.qty-variant-select').value;
+                    var minQ = parseInt(r.querySelector('.qty-min-val').value) || 1;
+                    var pkgPrice = parseInt(r.querySelector('.qty-price-val').value) || discountPrice;
+                    var pkgVendorCost = parseInt(r.querySelector('.qty-vendor-cost-val').value) || 0;
                     if (minQ > 0 && pkgPrice > 0) {
                         qtyTiers.push({ targetVariant: targetVar, minQty: minQ, price: pkgPrice, vendorCost: pkgVendorCost });
                     }
                 });
             }
 
-            const prodPayload = {
+            var prodPayload = {
                 name: name,
                 mainCategory: mainCat,
                 subCategory: subCat,
@@ -1068,7 +1085,7 @@
                 updatedAt: new Date().toISOString()
             };
 
-            const btn = document.getElementById('btn-save-prod');
+            var btn = document.getElementById('btn-save-prod');
             btn.disabled = true;
             btn.innerText = "Saving to Inventory...";
 
@@ -1103,10 +1120,17 @@
             }
         }
 
-        window.onload = () => {
+        function initAdminProductsPage() {
+            if (!loggedInUser) return;
             loadVendorsDropdown();
             fetchAdminProducts();
-        };
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAdminProductsPage);
+        } else {
+            initAdminProductsPage();
+        }
     </script>
 </body>
 </html>
